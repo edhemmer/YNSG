@@ -4,6 +4,8 @@
 // Never invent, edit or paraphrase a review. No review schema is emitted (Google ignores
 // self-published business reviews), so this is for people, not search tricks.
 export const minimumReviewsToShow=3;
+// A 5.0 from one or two reviews can read as padded; show the badge once there are a few.
+export const minimumRatingsToShow=5;
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function validReviews(list){
  if(!Array.isArray(list))throw Error('reviews.json must be an array');
@@ -29,6 +31,7 @@ export function validRating(data){
 }
 export function ratingBadge(data,profileUrl){
  if(!data)return '';
- const {rating}=validRating(data),full=Math.round(rating);
+ const {rating,count}=validRating(data),full=Math.round(rating);
+ if(count<minimumRatingsToShow)return '';
  return `<section class="home-rating" aria-label="Google rating"><div class="shell"><p class="rating-badge"><span class="review-stars" aria-hidden="true">${'★'.repeat(full)}${'☆'.repeat(5-full)}</span> <strong>${rating.toFixed(1)}</strong> on Google <a href="${escape(profileUrl)}" rel="noopener">See it on Google</a></p></div></section>`;
 }
