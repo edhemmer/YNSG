@@ -306,3 +306,27 @@ body .meet-ed-card .welcome-voice-note{display:none}
 @media(max-width:850px){.premium-hero .hero-local,.hero-copy>.hero-local{display:none!important}.site-header .brand{width:auto;max-width:none;justify-content:flex-start}.site-header .brand img{margin:0}}
 /* Short call-back form */
 .callback-box{margin:24px 0;border:1px solid #c8d9c9;border-radius:10px;background:#f5f8f2}.callback-box summary{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:52px;padding:14px 18px;cursor:pointer;color:var(--navy);font-weight:700}.callback-box summary span{color:#21503a;text-decoration:underline;text-underline-offset:.18em}.callback-form{padding:0 18px 18px}.callback-form p{font-size:.95rem;color:var(--muted)}.callback-form .button{width:100%}.callback-form .button:disabled{opacity:.6;transform:none}.callback-status{margin:12px 0 0;font-weight:700;color:var(--navy)}.callback-status:empty{display:none}
+/* Calmer homepage (Nov 2026): fewer boxes, no stock photos on service tiles, quieter promos */
+body .home-service-card .service-copy{padding:var(--s2)}
+body .home-service-card .service-copy h3{display:flex;align-items:center;gap:8px}
+body .home-service-card .service-arrow{padding:0 var(--s2) 4px;font-size:.9rem}
+body .home-service-grid{gap:12px}
+body .home-work .work-grid figure:nth-child(n+7){display:block}
+body .work-more{margin-top:16px}
+body .work-more>summary{display:inline-flex;align-items:center;min-height:48px;cursor:pointer;font-weight:700;color:#21503a;text-decoration:underline;text-underline-offset:.18em}
+body .work-more[open]>summary{margin-bottom:12px}
+body .home-promos{background:var(--cream);padding-block:var(--s5,48px)}
+body .home-promos>.seasonal-offer{padding-block:8px;background:none}
+body .home-promos .seasonal-offer-inner{border:1px solid var(--hair,#d9d4c4);border-left:4px solid var(--gold);background:#fff;padding:20px 24px}
+body .home-promos .seasonal-offer-inner h2{font-size:1.35rem}
+body .home-close-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px}
+body .home-close-grid h2{font-size:1.5rem;margin:4px 0 8px}
+body .home-close-grid p{margin:0 0 10px}
+@media(max-width:760px){body .home-close-grid{grid-template-columns:1fr}}
+body .service-explorer .home-service-grid{grid-auto-rows:auto}
+body .hero .hero-trust{margin-bottom:20px}
+@media(max-width:700px){
+ body .home-service-card{grid-template-columns:1fr!important}
+ body .home-service-card .service-copy,body .home-service-card .home-service-book{grid-column:1!important}
+ body .home-service-card .service-copy p{display:block!important;-webkit-line-clamp:unset;overflow:visible!important}
+}
