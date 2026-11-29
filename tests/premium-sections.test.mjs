@@ -24,8 +24,9 @@ test('Meet Ed video renders only with the file, with captions when provided',()=
  assert.doesNotMatch(meetEdVideo({hasVideo:true,hasPoster:false,hasCaptions:false}),/poster|track/);
 });
 test('the Google rating badge shows stars and rating only, no review count, never a quote, and rejects bad data',()=>{
- const html=ratingBadge({rating:5,count:1,asOf:'2026-11-11'},'https://g.page/r/x');
- assert.match(html,/5\.0/);assert.doesNotMatch(html,/review</);assert.doesNotMatch(html,/1 review/);assert.match(html,/href="https:\/\/g\.page\/r\/x"/);assert.doesNotMatch(html,/blockquote/);
+ assert.equal(ratingBadge({rating:5,count:4,asOf:'2026-11-11'},'https://g.page/r/x'),'','badge stays hidden until there are five ratings');
+ const html=ratingBadge({rating:5,count:5,asOf:'2026-11-11'},'https://g.page/r/x');
+ assert.match(html,/5\.0/);assert.doesNotMatch(html,/review</);assert.doesNotMatch(html,/5 reviews/);assert.match(html,/href="https:\/\/g\.page\/r\/x"/);assert.doesNotMatch(html,/blockquote/);
  assert.doesNotMatch(ratingBadge({rating:4.6,count:12,asOf:'2026-11-11'},'https://g.page/r/x'),/12/);
  assert.equal(ratingBadge(null,'https://g.page/r/x'),'');
  assert.throws(()=>validRating({rating:6,count:1,asOf:'2026-11-11'}));assert.throws(()=>validRating({rating:5,count:0,asOf:'2026-11-11'}));
