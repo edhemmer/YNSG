@@ -25,7 +25,7 @@ test('customer-facing pages do not abbreviate the request action or promise an u
   assert.doesNotMatch(body,/Request service appt(?:\\s|<)/i);
  }
  assert.match(page,/confirmed only after we approve it/);
- assert.match(readFileSync(new URL('../site/pages/home.html',import.meta.url),'utf8'),/No account needed to request service/);
+ assert.match(readFileSync(new URL('../site/pages/home.html',import.meta.url),'utf8'),/no account is needed/);
 });
 
 test('public booking messaging and SEO snippets reflect review before approval',()=>{

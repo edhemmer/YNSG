@@ -149,7 +149,7 @@ test('farm photo panel matches uniform cards and quote-based visit planning stay
   readFile(new URL('../site/service-experience.css',import.meta.url),'utf8')
  ]);
  const card=home.slice(home.indexOf('home-service-card home-service-card-farm'),home.indexOf('</article>',home.indexOf('home-service-card home-service-card-farm')));
- assert.ok(card.includes('ynsg-farm-hand-midwest.webp'));
+ assert.ok(card.includes('href="/farm-hand-dekalb-il/"'));
  assert.ok(!card.includes('$300')&&!card.includes('day rate')&&!card.includes('up to 10 hours'));
  assert.ok(farm.includes('ynsg-farm-hand-midwest.webp'));
  assert.doesNotMatch(farm,/\$300|per day for one farm hand|up to 10 hours/);
