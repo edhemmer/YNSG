@@ -65,7 +65,18 @@ The owner confirmed the business now operates as **Your Neighborhood Service Guy
 Recorded from the owner's November 17–18 instructions; details and evidence in [production/website-field-guide-lead-focus-2026-11-18.md](production/website-field-guide-lead-focus-2026-11-18.md).
 
 - **Field guide:** the CRM Learning field guide is a full education and advice center for the jobs a handyman, landscaper or service person handles: drawings, colors, step-by-step instructions, trade tricks, expert advice and best practices. It must stay accurate and sourced. It is owner training material; it never expands approved services, and gas, wiring, garage springs, plumbing beyond inside-the-fixture parts, roofs and gutters stay refer-out.
-- **Website reply promise:** the home page states "We reply within one business day" (business hours Monday–Friday, 8 AM–5 PM).
+- **Website reply promise:** "We reply within one business day" (business hours Monday–Friday, 8 AM–5 PM). As of November 30, 2026 it appears on the business page and in the business inquiry email, not on the homepage.
 - **Service Saturday:** drawing moved to January 2027 (entries close January 17, drawing January 19, service Saturday January 23). The drawing requires at least 35 eligible entries; if entries close short, the entry period extends in two-week steps until March 28, 2027, after which the promotion ends without a drawing and entrants are emailed. Prize and "No cash value" fine-print rules from November 17 are unchanged.
 - **Realtors and property managers:** the page offers help with inspection report fixes ("Do your clients need help with their inspection report fixes? Let us take a look and see how we can help."), limited to everyday non-licensed items; licensed-trade items are flagged to the agent.
 - **Seasonal offer:** "Get the house ready for the new year" replaces the holiday-guests offer and runs through January 31, 2027.
+
+## November 30, 2026 — owner decisions: one local company, start to finish
+
+Recorded from the owner's November 30 instructions; details and evidence in [production/website-one-company-2026-11-30.md](production/website-one-company-2026-11-30.md).
+
+- **Not a lead site:** the website must never read like Angi, HomeAdvisor or another contractor platform. It shows that YNSG does the work without saying "no subcontractors".
+- **Company voice:** public copy speaks as the company ("we", Your Neighborhood Service Guy), so it stays accurate after hiring. The owner is the quiet backing ("Backed by the owner"), not the hero; no owner portrait in the homepage hero.
+- **Welcome audio:** the woman-voiced welcome is presented as the company's welcome, never as a message from Ed.
+- **Standards shown:** locally owned and operated, uniformed, our own tools and equipment, written estimate first, pay us directly, and "We stand behind our work" (the Service Agreement's 7-day make-it-right).
+- **Vehicle:** no "marked truck" claims until the truck is lettered.
+
