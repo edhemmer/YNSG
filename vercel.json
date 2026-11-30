@@ -59,6 +59,16 @@
   "ignoreCommand": "node scripts/ignored-build-step.mjs",
   "redirects": [
     {
+      "source": "/junk-removal",
+      "destination": "/cleanout-dekalb-il/",
+      "permanent": true
+    },
+    {
+      "source": "/junk-removal/",
+      "destination": "/cleanout-dekalb-il/",
+      "permanent": true
+    },
+    {
       "source": "/franchise",
       "destination": "/",
       "permanent": false

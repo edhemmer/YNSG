@@ -6,7 +6,7 @@ export const serviceCatalog = {
   'Yard & garden':['Weed pulling','Bulk or bagged mulch pickup, delivery & spreading','Spreading mulch','Planting small bushes','Planting flowers','Small bush trimming','Garden-bed cleanup','Moving yard materials'],
   'Snow clearing':['Residential driveway','Sidewalks and walkways','Accessible entry','Driveway and walks'],
   'Concrete pressure washing':['Concrete driveway','Concrete walks','Concrete patio'],
-  'Cleanout & removal':['Garage cleanout','Basement cleanout','Storage-area cleanout','Manageable household item removal'],
+  'Cleanout & removal':['Junk removal & haul-away','Single-item pickup','Furniture & mattress removal','Garage cleanout','Basement cleanout','Storage-area cleanout','Move-out & estate cleanout','Manageable household item removal'],
   'Farm hand services':['Spring planting support','Fall harvest support','General farm labor','Seasonal farm cleanup','Other farm help'],
   'Something else':['Describe below']
 };

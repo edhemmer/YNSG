@@ -44,9 +44,14 @@ test('trailer loads: 12.4 cubic yards, labor plus haul plus planning dump fee, 4
  assert.equal(estimatedLoadTons(1),1.24);
  const half=loadPrice('half');
  assert.equal(half.laborCents,17500);assert.equal(half.haulCents,3500);
- assert.equal(half.disposalCents,10000,'0.62 ton x $80 is under the $100 minimum');
- assert.equal(half.totalCents,31000);
- assert.equal(loadPrice('full').disposalCents,10000);
+ assert.equal(half.disposalCents,4960,'0.62 ton x $80; the $100 landfill minimum is per trip, not per job');
+ assert.equal(half.totalCents,25960);
+ assert.equal(loadPrice('eighth').disposalCents,2500,'single items carry the dump-share floor');
+ assert.equal(loadPrice('eighth').totalCents,7000+3500+2500);
+ assert.equal(loadPrice('full').disposalCents,9920);
+ assert.equal(disposalCents(0.125,landfill,true),10000,'a job hauled on its own trip pays the trip minimum');
+ assert.equal(menuItemFor('Single-item pickup')!.flatCents,13000);
+ assert.equal(menuItemFor('Junk removal & haul-away')!.method,'flat');
  assert.ok(estimatedLoadTons(1)*2000<=maxLoadLb,'a full trailer of mixed junk stays under 4,000 lb');
  assert.equal(heavyDebrisMaxFraction(),0.25);
  assert.equal(landfill.confirmed,false);
@@ -54,7 +59,7 @@ test('trailer loads: 12.4 cubic yards, labor plus haul plus planning dump fee, 4
 test('dump fee is added automatically once a rate is recorded, never below the minimum',()=>{
  const dump={perTonCents:6000,minimumCents:2500};
  assert.equal(disposalCents(1,dump),7440);
- assert.equal(disposalCents(0.125,dump),2500);
+ assert.equal(disposalCents(0.125,dump),2500);assert.equal(disposalCents(0.125,dump,true),2500);
  assert.equal(loadPrice('full','standard',liveDefaultRates,dump).totalCents,31500+3500+7440);
 });
 test('estimate: owner can price any task by hours or as a project price and skip the minimum',()=>{

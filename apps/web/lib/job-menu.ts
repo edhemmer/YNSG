@@ -153,10 +153,17 @@ export function heavyDebrisMaxFraction():number{return Math.floor(maxLoadLb/(tra
 export function estimatedLoadTons(fraction:number):number{
  return Math.round(trailer.cubicYards*fraction*mixedJunkLbPerCubicYard/2000*100)/100;
 }
-export function disposalCents(fraction:number,dump:{perTonCents:number|null;minimumCents:number|null}=landfill):number|null{
+/** Smallest dump share charged on any job. */
+export const disposalFloorCents=2500;
+/**
+ * Dump fee for one job. The landfill minimum is charged per truck trip, so small pickups are
+ * stacked into one dump run and each job carries its weight share (never below the floor).
+ * Pass perTrip=true when a job is hauled on its own trip.
+ */
+export function disposalCents(fraction:number,dump:{perTonCents:number|null;minimumCents:number|null}=landfill,perTrip=false):number|null{
  if(dump.perTonCents===null)return null;
- const byWeight=Math.round(estimatedLoadTons(fraction)*dump.perTonCents);
- return Math.max(byWeight,dump.minimumCents??0);
+ const byWeight=Math.max(Math.round(estimatedLoadTons(fraction)*dump.perTonCents),disposalFloorCents);
+ return perTrip?Math.max(byWeight,dump.minimumCents??0):byWeight;
 }
 export function loadPrice(size:LoadSize,program:'standard'|'community'='standard',rates:Rates=liveDefaultRates,dump:{perTonCents:number|null;minimumCents:number|null}=landfill){
  const load=trailerLoads.find(l=>l.size===size)!;
@@ -174,3 +181,12 @@ export const specialItems=[
  {name:'Paint, chemicals, batteries',note:'Not accepted. Customer uses county household hazardous waste events.'},
  {name:'Shingles, concrete, dirt, brick',note:'Heavy debris: quote by weight. Never exceed 4,000 lb per trip; at about 1,000 lb per cubic yard that is roughly 1/4 trailer. Split into more trips.'},
 ];
+
+/** Junk removal tasks start at a trailer-load price (flat per job, dump share included). */
+const loadItem=(id:string,name:string,matches:string[],size:LoadSize,includes:string,watch?:string):MenuItem=>{const p=loadPrice(size);return {id,service:'Cleanout & removal',name,matches,method:'flat',minutes:p.load.loadMinutes,flatCents:p.totalCents??p.beforeDisposalCents,includes,...(watch?{watch}:{})};};
+jobMenu.push(
+ loadItem('junk-single','Single-item pickup (1/8 trailer)',['Single-item pickup'],'eighth','Carry out, load, haul and dump share for one or two items.','Fridges, TVs, tires: special handling.'),
+ loadItem('junk-furniture','Furniture or mattress removal (1/4 trailer)',['Furniture & mattress removal'],'quarter','A couch plus a few pieces, or a mattress set and frame.'),
+ loadItem('junk-half','Junk removal, half trailer',['Junk removal & haul-away'],'half','Load, haul and dump share. Re-size on site before loading.','Heavy debris: no more than about 1/4 trailer per trip (4,000 lb rule).'),
+ loadItem('junk-full','Cleanout, full trailer',['Move-out & estate cleanout'],'full','Full load, haul and dump. Add sorting time by the hour if needed.'),
+);
