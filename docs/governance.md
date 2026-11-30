@@ -77,6 +77,7 @@ Recorded from the owner's November 30 instructions; details and evidence in [pro
 - **Not a lead site:** the website must never read like Angi, HomeAdvisor or another contractor platform. It shows that YNSG does the work without saying "no subcontractors".
 - **Company voice:** public copy speaks as the company ("we", Your Neighborhood Service Guy), so it stays accurate after hiring. The owner is the quiet backing ("Backed by the owner"), not the hero; no owner portrait in the homepage hero.
 - **Welcome audio:** the woman-voiced welcome is presented as the company's welcome, never as a message from Ed.
-- **Standards shown:** locally owned and operated, uniformed, our own tools and equipment, written estimate first, pay us directly, and "We stand behind our work" (the Service Agreement's 7-day make-it-right).
+- **Standards shown:** locally owned and operated, uniformed, our own tools and equipment, written estimate first, and pay us directly.
+- **No warranty language in marketing:** no "We stand behind our work", "make it right", "guarantee" or "warranty" in website or promotional copy. The Service Agreement and Terms keep their workmanship-concern clause unless the owner changes it.
 - **Vehicle:** no "marked truck" claims until the truck is lettered.
 
