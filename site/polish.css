@@ -299,7 +299,7 @@ body .meet-ed-card .welcome-voice-note{display:none}
 }
 @media(prefers-reduced-motion:reduce){.mobile-rail[data-sticky-cta]{transition:none}}
 @media(max-width:850px){
- .site-header .brand img,.brand img{width:104px;max-width:none}
+ .site-header .brand img,.brand img{width:min(220px,100%);max-width:100%}
  .site-header .header-row{padding-block:8px;gap:6px}
  .premium-hero .hero-local{display:none}
 }
@@ -336,3 +336,6 @@ body .home-work .before-after{max-width:820px}
  body .service-explorer .home-service-card:last-child:nth-child(3n+1) .service-copy{grid-column:2;align-self:center}
  body .service-explorer .home-service-card:last-child:nth-child(3n+1) .home-service-book{grid-column:2}
 }
+/* Large text: let the bottom bar's labels wrap instead of clipping */
+.mobile-rail[data-sticky-cta] a{white-space:normal;text-align:center;line-height:1.15;padding:6px 10px;overflow-wrap:anywhere}
+.mobile-rail[data-sticky-cta] .rail-call{flex:0 0 auto;min-width:72px}
