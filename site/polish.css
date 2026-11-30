@@ -336,3 +336,9 @@ body .home-work .before-after{max-width:820px}
  body .service-explorer .home-service-card:last-child:nth-child(3n+1) .service-copy{grid-column:2;align-self:center}
  body .service-explorer .home-service-card:last-child:nth-child(3n+1) .home-service-book{grid-column:2}
 }
+
+/* One local business, start to finish: four steps sit two by two on wide screens; the lead job photos show without a tap. */
+@media(min-width:851px){.how-steps.how-steps-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1180px){.how-steps.how-steps-four{grid-template-columns:repeat(4,minmax(0,1fr))}.how-steps.how-steps-four li{padding:72px 20px 22px 20px}.how-steps.how-steps-four li:before{left:20px;top:20px}}
+body .home-work .work-grid-lead{margin-top:18px}
+body .home-work .work-grid-lead+.work-more{margin-top:14px}
