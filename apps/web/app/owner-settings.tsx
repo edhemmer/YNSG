@@ -28,6 +28,7 @@ export default function OwnerSettings({organization,name,timezone,focusGoogle,fo
   return <section className="owner-settings settings-workspace" aria-label="Business settings">
     <nav className="settings-navigation" aria-label="Settings categories">
       {destinations.map(([key,label,icon])=><button type="button" key={key} aria-pressed={section===key} onClick={()=>open(key)}><Icon name={icon}/><span>{label}</span></button>)}
+      <a href={'/job-menu?'+new URLSearchParams({organization})} onClick={event=>{if(!canLeave())event.preventDefault();}}><Icon name="money"/><span>Job menu & prices</span></a>
       <a href={'/owner/taxes?'+new URLSearchParams({organization})} onClick={event=>{if(!canLeave())event.preventDefault();}}><Icon name="money"/><span>Taxes & invoice setup</span></a>
     </nav>
     <div className="settings-content">

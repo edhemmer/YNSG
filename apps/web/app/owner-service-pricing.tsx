@@ -3,6 +3,9 @@ import type {OwnerPricing} from '../lib/owner-invoice-pricing';
 import {allocateActualCents,ownerPricingSchema,pricingTotals} from '../lib/owner-invoice-pricing';
 import {invoiceChargeCents} from '../lib/invoice-charge';
 import {hourlyCharge} from '../lib/invoice-billing';
+import {menuItemFor,menuPriceCents} from '../lib/job-menu';
+/** Job-menu normal value for a requested task; blank when the menu has no match. */
+const menuStandard=(label:string)=>{const item=menuItemFor(label);return item?((menuPriceCents(item))/100).toFixed(2):'';};
 
 export type PriceDraftLine={description:string;method:'fixed'|'hourly';standard:string;billed:string;minutes:string;rate:string};
 export type PriceDraft={services:PriceDraftLine[];reason:string;finalTotal:string};
@@ -10,7 +13,7 @@ const amount=(cents:number)=>(cents/100).toFixed(2);
 const money=(cents:number)=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 export function initialPriceDraft(labels:string[],saved:OwnerPricing|null,approvedTotalCents:number,existingChargeCents:number):PriceDraft{
  if(saved)return {reason:saved.reason,finalTotal:amount(pricingTotals(saved).billedCents),services:saved.services.map(s=>({description:s.description,method:s.method,standard:amount(s.standardCents),billed:amount(s.billedCents),minutes:String(s.minutes??''),rate:s.hourlyRateCents===undefined?'':amount(s.hourlyRateCents)}))};
- const services=labels.slice(0,25).map(description=>({description:description.trim().slice(0,160)||'Service performed',method:'fixed' as const,standard:labels.length===1?amount(approvedTotalCents):'',billed:labels.length===1?amount(existingChargeCents):'',minutes:'',rate:''}));
+ const services=labels.slice(0,25).map(description=>({description:description.trim().slice(0,160)||'Service performed',method:'fixed' as const,standard:labels.length===1?amount(approvedTotalCents):menuStandard(description),billed:labels.length===1?amount(existingChargeCents):'',minutes:'',rate:''}));
  return {services,reason:'Owner-authorized discretionary pricing',finalTotal:amount(existingChargeCents)};
 }
 export function parsePriceDraft(draft:PriceDraft):OwnerPricing|null{
@@ -48,7 +51,7 @@ export default function OwnerServicePricing({value,onChange,approvedTotalCents,d
  return <section className="owner-invoice-pricing" aria-label="Owner-only service pricing">
   <h3>Services & final charges</h3>
   <p>Only the final service description and agreed amount go on the customer invoice. Standard prices, calculations and your pricing decision stay in the owner record.</p>
-  <p className="tiny">Original agreed labor estimate: {money(approvedTotalCents)}. Enter the normal value of each requested service; no prices are guessed.</p>
+  <p className="tiny">Original agreed labor estimate: {money(approvedTotalCents)}. Normal values start from your job menu where a task matches; change any of them.</p>
   {value.services.map((line,i)=><fieldset key={i} className="owner-price-service">
    <legend>{line.description}</legend>
    <label>Service description<input maxLength={160} required value={line.description} onChange={e=>change(i,{description:e.target.value})}/></label>
