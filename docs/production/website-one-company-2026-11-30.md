@@ -21,7 +21,7 @@ Established home-service companies put the brand and its standards first: they a
 | PR | What changed |
 | --- | --- |
 | #359 (merged) | **How it works, "One local business, start to finish":** four steps: tell us what you need, we send a written estimate, you approve and we do the work, you pay us directly. Real job photos moved directly under the steps, with three shown without a tap. Service tiles say "Add to my visit →" and the picker says "Plan your visit: pick the jobs, and we'll put them into one estimate." New FAQ "Who will do the work? We do." Customer sign in moved from the main menu to the footer and the request page. |
-| #360 (merged) | Hero H1 is "Dependable home and yard help across the DeKalb area." Hero checks: Locally owned and operated in DeKalb; Uniformed, with our own tools and equipment; We stand behind our work; Community Rate. Hero welcome card reads "Welcome to Your Neighborhood Service Guy" (owner portrait and "Hi, I'm Ed" removed; the 44-second welcome button stays). Closing band adds "Locally owned: Backed by the owner" with a small photo, the 7-day make-it-right promise and an About link. The Google rating count went to 2 reviews. |
+| #360 (merged) | Hero H1 is "Dependable home and yard help across the DeKalb area." Hero checks: Locally owned and operated in DeKalb; Uniformed, with our own tools and equipment; Written estimate before any work begins; Community Rate ("We stand behind our work" shipped here and was removed the same day, see below). Hero welcome card reads "Welcome to Your Neighborhood Service Guy" (owner portrait and "Hi, I'm Ed" removed; the 44-second welcome button stays). Closing band adds "Locally owned: Backed by the owner" with a small photo and an About link (the 7-day make-it-right line shipped here and was removed the same day). The Google rating count went to 2 reviews. |
 
 ## Copy rules this work established
 
@@ -35,8 +35,7 @@ Established home-service companies put the brand and its standards first: they a
   - you pay us directly
   - real job photos
   - one phone number and one company name
-  - the 7-day make-it-right promise
-- **"We stand behind our work"** rests on the Service Agreement: report a workmanship problem within 7 days of completion and we review it and, where our workmanship is the cause, come back at no additional labor charge. Do not widen this into a warranty without the owner.
+- **No warranty language in marketing (owner decision, November 30):** no "We stand behind our work", "make it right", "guarantee" or "warranty" on the homepage or other promotional copy. The Service Agreement and Terms keep their workmanship-concern clause until the owner decides otherwise.
 - **Vehicle:** no "marked truck" or "marked van" until the truck is lettered. "Our truck" in a photo caption is fine.
 - **Insurance:** unchanged. Never "fully insured"; "Properly insured" only once the general liability policy is active.
 
