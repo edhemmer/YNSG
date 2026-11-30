@@ -576,5 +576,11 @@
    "historyVersion": "20261005123109"
   }
  ],
- "pendingUnappliedMigrations": []
+ "pendingUnappliedMigrations": [
+  {
+   "file": "20261130160000_site_count_campaign_sources.sql",
+   "name": "site_count_campaign_sources",
+   "status": "not_applied_to_connected_supabase"
+  }
+ ]
 }

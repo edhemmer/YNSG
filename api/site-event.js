@@ -3,7 +3,7 @@ import {siteCountsEnabled,recordSiteEvent} from '../lib/marketing-db.js';
 // No cookies, IP addresses, user agents or visitor ids are stored; the database keeps per-day totals only.
 // Always answers 204 so a counting problem can never affect a visitor.
 export const KINDS=new Set(['view','call_tap','request_start','request_sent','callback_sent']);
-export const SOURCES=new Set(['direct','google','bing','facebook','nextdoor','other_search','other_site','email']);
+export const SOURCES=new Set(['direct','google','bing','facebook','nextdoor','other_search','other_site','email','gbp','flyer']);
 export function siteEvent(input){
  if(!input||typeof input!=='object'||Array.isArray(input))return null;
  const kind=typeof input.kind==='string'?input.kind:'',source=typeof input.source==='string'?input.source:'';

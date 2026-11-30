@@ -24,6 +24,9 @@ begin
  begin perform public.record_site_event('20000000-0000-4000-8000-000000000001',repeat('b',64),'view','https://evil.example','google');raise exception 'TEST FAILED page';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
  begin perform public.record_site_event('20000000-0000-4000-8000-000000000001',repeat('b',64),'purchase','/','google');raise exception 'TEST FAILED kind';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
  for i in 1..125 loop perform public.record_site_event('20000000-0000-4000-8000-000000000001',repeat('d',64),'view','/services','bing');end loop;
+ perform public.record_site_event('20000000-0000-4000-8000-000000000001',repeat('e',64),'call_tap','/','gbp');
+ perform public.record_site_event('20000000-0000-4000-8000-000000000001',repeat('e',64),'view','/cleanout-dekalb-il','flyer');
+ begin perform public.record_site_event('20000000-0000-4000-8000-000000000001',repeat('e',64),'view','/','billboard');raise exception 'TEST FAILED source';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
 end$$;
 reset role;
 -- Browser roles cannot touch the tables or call the server-only commands.
@@ -47,7 +50,7 @@ begin
  begin perform public.owner_save_call_lead('20000000-0000-4000-8000-000000000001',jsonb_build_object('id',id,'followUpOn','2026-02-31'));raise exception 'TEST FAILED date';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
  begin perform public.owner_save_call_lead('20000000-0000-4000-8000-000000000001','{"id":"91000000-0000-4000-8000-0000000009ff","status":"closed"}');raise exception 'TEST FAILED missing';exception when raise_exception then if sqlerrm<>'NOT_FOUND' then raise;end if;end;
  counts:=public.owner_site_counts('20000000-0000-4000-8000-000000000001',30);
- perform pg_temp.assert_true((counts->'totals'->>'view')::int=122 and (counts->'totals'->>'call_tap')::int=1,'owner reads anonymous site totals');
+ perform pg_temp.assert_true((counts->'totals'->>'view')::int=123 and (counts->'totals'->>'call_tap')::int=2,'owner reads anonymous site totals');
  begin perform public.owner_call_leads('20000000-0000-4000-8000-000000000002');raise exception 'TEST FAILED tenant';exception when insufficient_privilege then null;end;
  begin perform public.owner_site_counts('20000000-0000-4000-8000-000000000002',30);raise exception 'TEST FAILED tenant counts';exception when insufficient_privilege then null;end;
 end$$;
