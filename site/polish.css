@@ -336,6 +336,18 @@ body .home-work .before-after{max-width:820px}
  body .service-explorer .home-service-card:last-child:nth-child(3n+1) .service-copy{grid-column:2;align-self:center}
  body .service-explorer .home-service-card:last-child:nth-child(3n+1) .home-service-book{grid-column:2}
 }
+
+/* One local business, start to finish: four steps sit two by two on wide screens; the lead job photos show without a tap. */
+@media(min-width:851px){.how-steps.how-steps-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1180px){.how-steps.how-steps-four{grid-template-columns:repeat(4,minmax(0,1fr))}.how-steps.how-steps-four li{padding:72px 20px 22px 20px}.how-steps.how-steps-four li:before{left:20px;top:20px}}
+body .home-work .work-grid-lead{margin-top:18px}
+body .home-work .work-grid-lead+.work-more{margin-top:14px}
+
+/* Brand-forward hero welcome and the quiet owner note in the closing band */
+body .hero .welcome-voice-title{margin:0 0 10px;font-size:1.05rem;color:#10283c}
+@media(min-width:900px){body .home-close-grid.home-close-three{grid-template-columns:1.15fr 1fr 1fr;gap:32px 44px}}
+body .home-owner img{float:left;width:64px;height:64px;margin:4px 14px 6px 0;border-radius:50%;object-fit:cover;object-position:35% 30%;border:3px solid #fff;box-shadow:0 2px 10px #10283c26;margin-bottom:10px}
+
 /* Large text: let the bottom bar's labels wrap instead of clipping */
 .mobile-rail[data-sticky-cta] a{white-space:normal;text-align:center;line-height:1.15;padding:6px 10px;overflow-wrap:anywhere}
 .mobile-rail[data-sticky-cta] .rail-call{flex:0 0 auto;min-width:72px}

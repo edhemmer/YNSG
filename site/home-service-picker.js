@@ -25,7 +25,7 @@ export function homeServicePicker(doc){
   review.replaceChildren();
   for(const [id,item] of selected){const li=doc.createElement('li'),label=doc.createElement('span'),remove=doc.createElement('button');label.textContent=item.task;remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+item.task);remove.addEventListener('click',()=>{selected.delete(id);refresh();(selected.size?submit:fieldset.querySelector('summary')).focus();});li.append(label,remove);review.append(li);}
   for(const [id,input] of checks)input.checked=selected.has(id);
-  for(const {button,id} of buttons){if(!id)continue;const added=selected.has(id);button.setAttribute('aria-pressed',String(added));button.textContent=added?'Selected ✓':'Choose service →';}
+  for(const {button,id} of buttons){if(!id)continue;const added=selected.has(id);button.setAttribute('aria-pressed',String(added));button.textContent=added?'Added ✓':'Add to my visit →';}
   submit.disabled=false;submit.textContent=selected.size?'Continue with '+selected.size+' '+(selected.size===1?'job':'jobs')+' →':'Choose your first job →';
   status.hidden=selected.size===0;
   status.textContent=selected.size?selected.size+' '+(selected.size===1?'job':'jobs')+' in one request. You can edit your choices next.':(panel.dataset.preferredService?'Pick one or more jobs.':'Choose a group or add from a card.');
@@ -49,14 +49,14 @@ export function homeServicePicker(doc){
  if(panel.dataset.preferredService)fieldset.append(otherServices);
  for(const link of doc.querySelectorAll('.home-service-book')){
   const params=new URL(link.href).searchParams,service=params.get('service'),task=params.get('task'),title=link.closest('article').querySelector('h3').textContent.trim();if(!Object.hasOwn(serviceCatalog,service))continue;
-  const button=doc.createElement('button');button.type='button';button.className=link.className;button.dataset.bookingHref=link.getAttribute('href');const exact=serviceCatalog[service].includes(task);button.textContent='Choose service →';button.setAttribute('aria-label','Choose service: '+title);
+  const button=doc.createElement('button');button.type='button';button.className=link.className;button.dataset.bookingHref=link.getAttribute('href');const exact=serviceCatalog[service].includes(task);button.textContent='Add to my visit →';button.setAttribute('aria-label','Add to my visit: '+title);
   button.addEventListener('click',()=>{if(exact)toggle(service,task);else{const group=groups.get(service);panel.dataset.engaged='true';group.open=true;group.querySelector('summary').focus();group.scrollIntoView({block:'center',behavior:'instant'});}});
   buttons.push({button,id:exact?key(service,task):null});link.replaceWith(button);
  }
  form.addEventListener('submit',event=>{if(!selected.size){event.preventDefault();status.hidden=false;status.textContent='Choose a service group, then add the jobs you need.';const group=groups.get(panel.dataset.preferredService)||groups.values().next().value;group.open=true;group.querySelector('summary').focus();}});
- panel.querySelector('h3').textContent=panel.dataset.requestTitle||'Your service request';panel.querySelector('p').textContent='Choose jobs for one request.';
+ panel.querySelector('h3').textContent=panel.dataset.requestTitle||'Plan your visit';panel.querySelector('p').textContent='Pick the jobs, and we’ll put them into one estimate.';
  const next=submit.nextElementSibling;if(next)next.textContent='Your jobs carry into step 2: optional timing. Add your details in step 3.';
- const help=doc.createElement('details'),helpTitle=doc.createElement('summary');help.className='service-picker-help';helpTitle.textContent='How your request works';help.append(helpTitle);if(next)help.append(next);const assurance=panel.querySelector('.service-picker-assurance');if(assurance)help.append(assurance);form.after(help);const pricing=panel.querySelector(':scope > .text-link');if(pricing)pricing.textContent='Estimates & Community Rate →';
+ const help=doc.createElement('details'),helpTitle=doc.createElement('summary');help.className='service-picker-help';helpTitle.textContent='What happens next';help.append(helpTitle);if(next)help.append(next);const assurance=panel.querySelector('.service-picker-assurance');if(assurance)help.append(assurance);form.after(help);const pricing=panel.querySelector(':scope > .text-link');if(pricing)pricing.textContent='Estimates & Community Rate →';
  doc.defaultView?.addEventListener('pageshow',event=>{if(!event.persisted||!canPersist)return;selected.clear();for(const item of readServiceSelection(storage))selected.set(key(item.service,item.task),item);refresh();});
  refresh();
 }

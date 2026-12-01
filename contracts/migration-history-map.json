@@ -544,6 +544,11 @@
    "file": "20261125120000_call_leads_site_counts_referrals.sql",
    "historyVersion": "20261125192242",
    "name": "call_leads_site_counts_referrals"
+  },
+  {
+   "file": "20261130160000_site_count_campaign_sources.sql",
+   "historyVersion": "20261201133844",
+   "name": "site_count_campaign_sources"
   }
  ],
  "supabaseOnlyHistoricalMigrations": [
@@ -576,11 +581,5 @@
    "historyVersion": "20261005123109"
   }
  ],
- "pendingUnappliedMigrations": [
-  {
-   "file": "20261130160000_site_count_campaign_sources.sql",
-   "name": "site_count_campaign_sources",
-   "status": "not_applied_to_connected_supabase"
-  }
- ]
+ "pendingUnappliedMigrations": []
 }
