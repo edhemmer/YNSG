@@ -1,7 +1,7 @@
 import {businessIdentity} from '../lib/business-identity.js';
 import {priorityServiceCities} from '../packages/domain/service-geography.mjs';
 import {sortServiceArticles} from '../site/seasonal-services.js';
-import {servicePages,serviceMedia,serviceImage,servicePicker,relatedServices} from './service-experience.mjs';
+import {servicePages,serviceMedia,serviceImage,servicePicker,relatedServices,landingPage} from './service-experience.mjs';
 import {seo,canonicalUrl} from './seo.mjs';
 import {verifyLocalSeo} from './check-local-seo.mjs';
 import {icon} from '../site/icons.js';
@@ -140,6 +140,7 @@ for(const [slug,[title,description]] of Object.entries(pages)){
   body=ssFill(body.replaceAll('{{SERVICE_SATURDAY_BANNER}}',ssBanner)).replaceAll('{{FORM}}',form).replaceAll('{{REVIEWS}}',reviewsHtml).replaceAll('{{MEET_ED_VIDEO}}',meetEdHtml);
   body=body.replaceAll('{{CALLBACK}}',callbackBox());
   if(servicePages[slug]||slug==='farm-hand-dekalb-il')body=body.replace('<p class="service-area-note">',callbackBox('Have a quick question?')+'<p class="service-area-note">');
+  if(servicePages[slug])body=landingPage(slug,body,{phoneDisplay:businessIdentity.phoneDisplay,phoneE164:businessIdentity.phoneE164,hours:businessIdentity.hours.label});
   if(servicePages[slug])body=body.replace('{{SERVICE_IMAGE}}',serviceImage(slug,serviceManifest)).replace('{{SERVICE_PICKER}}',servicePicker(slug)).replace('{{RELATED_SERVICES}}',relatedServices(slug,serviceManifest));
   const path=slug?join(output,slug):output;
   await mkdir(path,{recursive:true});
