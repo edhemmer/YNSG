@@ -549,6 +549,11 @@
    "file": "20261130160000_site_count_campaign_sources.sql",
    "historyVersion": "20261201133844",
    "name": "site_count_campaign_sources"
+  },
+  {
+   "file": "20261201120000_customer_estimates.sql",
+   "historyVersion": "20261201221427",
+   "name": "customer_estimates"
   }
  ],
  "supabaseOnlyHistoricalMigrations": [
@@ -581,11 +586,5 @@
    "historyVersion": "20261005123109"
   }
  ],
- "pendingUnappliedMigrations": [
-  {
-   "file": "20261201120000_customer_estimates.sql",
-   "name": "customer_estimates",
-   "status": "not_applied_to_connected_supabase"
-  }
- ]
+ "pendingUnappliedMigrations": []
 }
