@@ -7,7 +7,14 @@ let seq=0;export const newLineKey=()=>'line-'+(++seq);
 const nextKey=newLineKey;
 export type EstimateLine={key:string;description:string;method:'hours'|'price';minutes:number;price:string};
 /** totalCents is null when the company rate is unknown: the server then prices hours at the saved rate. */
-export type EstimateResult={scope:string;minutes:number;totalCents:number|null;calculatedCents:number};
+export type EstimateResult={scope:string;minutes:number;totalCents:number|null;calculatedCents:number;lines?:{description:string;cents:number|null}[];hourly?:boolean};
+/** Customer estimate lines: per-line prices only when they add up exactly to the total (one person, no final override). */
+export function customerLines(lines:EstimateLine[],calc:{cents:number[];minimumTopUpCents:number}|null,people:number,overridden:boolean,minimumMinutes:number){
+ const priced=Boolean(calc)&&people===1&&!overridden;
+ const out=lines.map((l,i)=>({description:l.description.trim(),cents:priced?calc!.cents[i]!:null}));
+ if(calc&&calc.minimumTopUpCents>0)out.push({description:`Visit minimum (${minimumMinutes/60} hours)`,cents:priced?calc.minimumTopUpCents:null});
+ return out;
+}
 
 export function startingLines(tasks:string[],community:boolean):EstimateLine[]{
  const names=tasks.map(t=>t.trim()).filter(Boolean);

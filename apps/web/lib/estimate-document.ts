@@ -1,0 +1,80 @@
+// Customer estimate document: title rule, default conditions and payment terms, and the bounded contract
+// the owner app sends to /api/estimate-send. Everything here is a starting point the owner edits per estimate.
+import {z} from 'zod';
+
+export type EstimateDocLine={description:string;cents:number|null};
+export type EstimateDocument={title:string;services:string[];lines:EstimateDocLine[];conditions:string;paymentTerms:string;validDays:number};
+
+const plain=/^[^\x00-\x1f\x7f<>]*$/;
+const multiline=/^[^\x00-\x09\x0b\x0c\x0e-\x1f\x7f<>]*$/;
+export const estimateDocumentSchema=z.object({
+ title:z.string().trim().min(3).max(120).regex(plain),
+ services:z.array(z.string().trim().min(2).max(80).regex(plain)).min(1).max(12),
+ lines:z.array(z.object({description:z.string().trim().min(2).max(200).regex(plain),cents:z.number().int().min(0).max(999999999).nullable()}).strict()).min(1).max(40),
+ conditions:z.string().trim().max(4000).regex(multiline),
+ paymentTerms:z.string().trim().max(1000).regex(multiline),
+ validDays:z.number().int().min(1).max(180),
+}).strict().superRefine((v,c)=>{
+ const priced=v.lines.filter(l=>l.cents!==null).length;
+ if(priced!==0&&priced!==v.lines.length)c.addIssue({code:'custom',path:['lines'],message:'Show a price on every line or on none.'});
+});
+// Either publish the priced quote and send it in one step, or (re)send an already saved quote version.
+export const estimatePublishInput=z.object({request:z.uuid(),revision:z.number().int().positive(),scope:z.string().min(10).max(5000),minutes:z.number().int().min(1).max(1440),
+ rateCents:z.number().int().min(0).max(999999999).optional(),totalCents:z.number().int().min(0).max(999999999),crewSize:z.number().int().min(1).max(6),
+ community:z.boolean(),eligibilityReviewed:z.boolean(),customerId:z.uuid().nullable()}).strict();
+export const estimateSendInput=z.object({organization:z.uuid(),key:z.string().min(16).max(100),document:estimateDocumentSchema,
+ publish:estimatePublishInput.optional(),quote:z.uuid().optional(),version:z.number().int().positive().optional()}).strict()
+ .refine(v=>v.publish?v.quote===undefined&&v.version===undefined:v.quote!==undefined&&v.version!==undefined,{message:'Send a new estimate or an existing quote version.'});
+
+// Friendlier estimate names for catalog services; anything else is title-cased as entered.
+const friendly:Record<string,string>={
+ 'snow clearing':'Snow Removal','snow removal':'Snow Removal',
+ 'cleanout & removal':'Junk Removal','junk removal & cleanouts':'Junk Removal',
+ 'help around the home':'Home Repair','lawn care':'Lawn Care','yard & garden':'Yard & Garden',
+ 'concrete pressure washing':'Concrete Washing','accessibility help':'Accessibility Help',
+};
+const titleCase=(s:string)=>s.trim().replace(/\s+/g,' ').split(' ').map(w=>w&&(w==='&'?w:w[0]!.toUpperCase()+w.slice(1))).join(' ');
+export function serviceLabel(name:string){const key=name.trim().toLowerCase();return friendly[key]??titleCase(name);}
+
+/** One service: "Snow Removal Estimate". Two or more: "Multi-Service Estimate" (services listed beneath it). */
+export function estimateTitle(services:string[]){
+ const unique=uniqueServices(services);
+ if(unique.length===1)return `${unique[0]} Estimate`.slice(0,120);
+ return 'Multi-Service Estimate';
+}
+export function uniqueServices(services:string[]){
+ const seen=new Set<string>(),out:string[]=[];
+ for(const s of services){const label=serviceLabel(s);const k=label.toLowerCase();if(label.length>=2&&!seen.has(k)){seen.add(k);out.push(label.slice(0,80));}}
+ return out.slice(0,12);
+}
+
+const general=[
+ 'This estimate is based on what we discussed and what we could see. If we find something different on site, we will talk with you before doing any extra work.',
+ 'Materials, parts and supplies are not included unless they are listed above.',
+];
+const byService:{match:RegExp;lines:string[]}[]=[
+ {match:/snow/i,lines:[
+  'Snow service starts when snowfall reaches 2 inches or more. Each visit is billed per visit at the price above.',
+  'The price covers up to 4 inches of snow. Deeper, drifted or packed snow may add up to 50% to that visit, and we will let you know first.',
+  'Clearing is done with shovels or a walk-behind snow blower. Salt and ice melt are not included.',
+  'Visits are scheduled in order after the snow stops, so exact arrival times are not guaranteed during a storm.',
+  'Please keep cars, hoses and other items clear of the areas to be cleared, and mark driveway edges if you can.',
+ ]},
+ {match:/mulch/i,lines:['Mulch amounts are estimated from the beds we reviewed. If more is needed, we will confirm the added cost with you before using it.']},
+ {match:/lawn|mow/i,lines:['Mowing includes mowing, trimming, edging and blowing clippings off walks and drives.','Visits may move a day for rain or wet ground.']},
+ {match:/leaf|leaves/i,lines:['Leaves are removed or moved to the curb as agreed for city pickup.']},
+ {match:/junk|cleanout|haul/i,lines:[
+  'Landfill and disposal fees are included in the price above.',
+  'Hazardous materials such as paint, chemicals, fuel, tires and propane tanks are not accepted.',
+  'The price is based on the items we reviewed. If there is more to haul, we will confirm the added cost with you before loading it.',
+ ]},
+];
+export function defaultConditions(services:string[],hourly:boolean){
+ const picked=byService.filter(s=>services.some(name=>s.match.test(name))).flatMap(s=>s.lines);
+ const timing=hourly?['Times are estimates only. Hourly work is billed for the actual time, with a two-hour minimum per visit.']:[];
+ return [...picked,...timing,...general].map(l=>'• '+l).join('\n');
+}
+export const defaultPaymentTerms='Payment is due when the work is done. We accept Zelle and cash. Credit and debit card payments are coming soon; a card processing fee will apply to card payments.';
+export const defaultValidDays=30;
+
+export function estimateNumber(quote:string,version:number){return quote.replace(/-/g,'').slice(0,6).toUpperCase()+'-'+version;}

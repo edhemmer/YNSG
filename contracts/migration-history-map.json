@@ -581,5 +581,11 @@
    "historyVersion": "20261005123109"
   }
  ],
- "pendingUnappliedMigrations": []
+ "pendingUnappliedMigrations": [
+  {
+   "file": "20261201120000_customer_estimates.sql",
+   "name": "customer_estimates",
+   "status": "not_applied_to_connected_supabase"
+  }
+ ]
 }
