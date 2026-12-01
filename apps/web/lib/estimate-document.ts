@@ -55,7 +55,7 @@ const general=[
 const byService:{match:RegExp;lines:string[]}[]=[
  {match:/snow/i,lines:[
   'Snow service starts when snowfall reaches 2 inches or more. Each visit is billed per visit at the price above.',
-  'The price covers up to 4 inches of snow. Deeper, drifted or packed snow may add up to 50% to that visit, and we will let you know first.',
+  'The price covers up to 5 inches of snow. Deeper, drifted or packed snow may add up to 50% to that visit, and we will let you know first.',
   'Clearing is done with shovels or a walk-behind snow blower. Salt and ice melt are not included.',
   'Visits are scheduled in order after the snow stops, so exact arrival times are not guaranteed during a storm.',
   'Please keep cars, hoses and other items clear of the areas to be cleared, and mark driveway edges if you can.',
