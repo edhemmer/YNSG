@@ -4,6 +4,7 @@ import {localInstant,localMinute} from '../../../packages/domain/timezone';
 import {sessionFetch} from '../lib/session-fetch';
 import {useFieldCommand} from './use-field-command';
 import {useUnsavedEntry} from './entry-safety';
+import {ownerRequestProblems,ownerRequestDescription} from '../lib/owner-new-client';
 type Submit=(v:Record<string,unknown>)=>Promise<unknown>;
 type WorkRecord={started_at:string;ended_at:string;description:string;charged_cents:number|null;agreement:string|null;job_id:string|null};
 export function CompletedWorkEntry({organization,request,revision,timezone,description,submit,blocked,onBusy,onRecorded}:{organization:string;request:string;revision:number;timezone:string;description:string;submit:Submit;blocked:boolean;onBusy:(v:boolean)=>void;onRecorded:(record:WorkRecord|null)=>void}){
@@ -33,15 +34,27 @@ export function CompletedWorkEntry({organization,request,revision,timezone,descr
  </section>;
 }
 export function OwnerRequestEntry({organization,submit,blocked,onCreated,onBusy}:{organization:string;submit:Submit;blocked:boolean;onCreated:(id:string)=>void;onBusy:(v:boolean)=>void}){
- const [open,setOpen]=useState(false),[catalog,setCatalog]=useState<{id:string;name:string}[]>([]),[error,setError]=useState(''),[dirty,setDirty]=useState(false);
- const action=useFieldCommand('new-owner-job:'+organization,async value=>{const r=await submit(value) as {ok?:boolean;result?:{id?:string}};if(r?.ok&&r.result?.id){setDirty(false);setOpen(false);onCreated(r.result.id);}return r;});
+ const [open,setOpen]=useState(false),[catalog,setCatalog]=useState<{id:string;name:string}[]|null>(null),[error,setError]=useState(''),[dirty,setDirty]=useState(false),[problems,setProblems]=useState<Record<string,string>>({}),[reload,setReload]=useState(0);
+ const action=useFieldCommand('new-owner-job:'+organization,async value=>{const r=await submit(value) as {ok?:boolean;result?:{id?:string}};if(r?.ok&&r.result?.id){setDirty(false);setOpen(false);setProblems({});onCreated(r.result.id);}return r;});
  useUnsavedEntry('new-owner-job:'+organization,dirty);
  useEffect(()=>{onBusy(action.busy||action.unknown);return()=>onBusy(false);},[action.busy,action.unknown,onBusy]);
- useEffect(()=>{if(!open)return;let active=true;void sessionFetch('/api/owner-catalog?'+new URLSearchParams({organization}),{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw Error();if(active)setCatalog(d.services);}).catch(()=>{if(active)setError('Services could not be loaded. Close and reopen this form to retry.');});return()=>{active=false;};},[open,organization]);
- return <section className="owner-job-entry"><button type="button" disabled={blocked||action.unknown} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>New job or estimate</button>{error&&<p role="alert">{error}</p>}{action.unknown&&<button type="button" disabled={action.busy} onClick={()=>void action.run()}>Check saved job</button>}
- {open&&<form className="card" onChange={()=>setDirty(true)} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void action.run({command:'CreateOwnerRequest',input:Object.fromEntries(f)});}}><fieldset disabled={blocked||action.busy||action.unknown}><legend>Add a job</legend>
- <label>Customer name<input name="name" required minLength={2} maxLength={160}/></label><label>Phone (optional)<input name="phone" type="tel" maxLength={35}/></label><label>Email (needed to email an estimate)<input name="email" type="email" maxLength={254}/></label>
- <label>Street / work location<input name="street" required minLength={2} maxLength={200}/></label><label>City<input name="city" required minLength={2} maxLength={80}/></label><label>State / region<input name="state" required minLength={2} maxLength={80} defaultValue="IL"/></label><label>ZIP / postal code (optional)<input name="postalCode" maxLength={30}/></label>
- <label>Service<select name="serviceId" required><option value="">Choose service</option>{catalog.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label>Work needed<textarea name="description" minLength={10} maxLength={1000} required/></label><button disabled={!catalog.length}>{action.busy?'Saving…':'Add job'}</button><p className="tiny">Any work location. Next, open Plan to price it and send a branded estimate, or schedule it, start work, or record work already completed.</p></fieldset></form>}
+ useEffect(()=>{if(!open)return;let active=true;setError('');void sessionFetch('/api/owner-catalog?'+new URLSearchParams({organization}),{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw Error();if(active)setCatalog(d.services);}).catch(()=>{if(active)setError('Services could not be loaded.');});return()=>{active=false;};},[open,organization,reload]);
+ const field=(name:string)=>problems[name]?{'aria-invalid':true as const,'aria-describedby':'new-client-'+name}:{};
+ const hint=(name:string)=>problems[name]?<span className="field-problem" id={'new-client-'+name}>{problems[name]}</span>:null;
+ return <section className="owner-job-entry"><button type="button" disabled={blocked||action.unknown} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>New client, job or estimate</button>{error&&<p role="alert">{error} <button type="button" className="secondary" onClick={()=>setReload(n=>n+1)}>Try again</button></p>}{action.unknown&&<button type="button" disabled={action.busy} onClick={()=>void action.run()}>Check saved job</button>}
+ {open&&<form className="card" noValidate onChange={e=>{setDirty(true);const n=(e.target as unknown as HTMLInputElement).name;if(problems[n]||(n==='email'&&problems.phone))setProblems(p=>{const c={...p};delete c[n];if(n==='email')delete c.phone;return c;});}} onSubmit={e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget)) as Record<string,string>;const found=ownerRequestProblems(values);setProblems(found);
+  if(Object.keys(found).length){const first=e.currentTarget.querySelector<HTMLElement>(`[name="${Object.keys(found)[0]}"]`);first?.focus();return;}
+  const service=catalog?.find(s=>s.id===values.serviceId)?.name||'';
+  const input={name:values.name!.trim(),phone:(values.phone||'').trim(),email:(values.email||'').trim(),street:values.street!.trim(),city:values.city!.trim(),state:values.state!.trim(),postalCode:(values.postalCode||'').trim(),serviceId:values.serviceId!,description:ownerRequestDescription(values.description||'',service)};
+  void action.run({command:'CreateOwnerRequest',input});}}><fieldset disabled={blocked||action.busy||action.unknown}><legend>Add a client</legend>
+ {Object.keys(problems).length>0&&<p role="alert" className="field-problem-summary">Please fix {Object.keys(problems).length===1?'the item':'the items'} marked below.</p>}
+ <label>Customer name<input name="name" autoComplete="name" maxLength={160} {...field('name')}/>{hint('name')}</label>
+ <label>Phone<input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={35} {...field('phone')}/>{hint('phone')}</label>
+ <label>Email <span className="tiny">(needed to email the estimate)</span><input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} {...field('email')}/>{hint('email')}</label>
+ <label>Street address<input name="street" autoComplete="street-address" maxLength={200} {...field('street')}/>{hint('street')}</label>
+ <div className="quick-client-row"><label>City<input name="city" autoComplete="address-level2" maxLength={80} {...field('city')}/>{hint('city')}</label><label>State<input name="state" autoComplete="address-level1" maxLength={80} defaultValue="IL" {...field('state')}/>{hint('state')}</label><label>ZIP<input name="postalCode" inputMode="numeric" autoComplete="postal-code" maxLength={10} {...field('postalCode')}/>{hint('postalCode')}</label></div>
+ <label>Service<select name="serviceId" defaultValue="" {...field('serviceId')}><option value="">{catalog?'Choose service':'Loading services…'}</option>{(catalog||[]).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>{hint('serviceId')}</label>
+ <label>Notes <span className="tiny">(optional)</span><textarea name="description" rows={2} maxLength={1000} placeholder="Leave blank or add a quick note"/></label>
+ <button>{action.busy?'Saving…':'Add client'}</button><p className="tiny">Next, open Plan to price it and send the estimate.</p></fieldset></form>}
  </section>;
 }
