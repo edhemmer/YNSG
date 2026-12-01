@@ -6,7 +6,8 @@ const dollars=(c:number)=>(c/100).toFixed(2);
 let seq=0;export const newLineKey=()=>'line-'+(++seq);
 const nextKey=newLineKey;
 export type EstimateLine={key:string;description:string;method:'hours'|'price';minutes:number;price:string};
-export type EstimateResult={scope:string;minutes:number;totalCents:number;calculatedCents:number};
+/** totalCents is null when the company rate is unknown: the server then prices hours at the saved rate. */
+export type EstimateResult={scope:string;minutes:number;totalCents:number|null;calculatedCents:number};
 
 export function startingLines(tasks:string[],community:boolean):EstimateLine[]{
  const names=tasks.map(t=>t.trim()).filter(Boolean);

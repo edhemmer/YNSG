@@ -2,7 +2,7 @@
 import {Suspense,useEffect,useMemo,useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {sessionFetch} from '../../lib/session-fetch';
-import {jobMenu,liveDefaultRates,menuPriceCents,plannedBillMinutes,trailer,trailerLoads,loadPrice,landfill,specialItems,haulFeeCents,type MenuItem,type Rates} from '../../lib/job-menu';
+import {jobMenu,liveDefaultRates,menuPriceCents,plannedBillMinutes,trailer,trailerLoads,loadPrice,landfill,specialItems,haulFeeCents,maxLoadLb,heavyDebrisMaxFraction,disposalFloorCents,type MenuItem,type Rates} from '../../lib/job-menu';
 
 const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:c%100?2:0});
 const time=(min:number)=>min<60?`${min} min`:`${min/60} hr`;
@@ -51,7 +51,7 @@ function Menu(){
    </tbody></table></div>
    <div className="task-time-mobile">{trailerLoads.map(l=>{const p=loadPrice(l.size,program,rates);return <article key={l.size}><h3>{l.label}</h3><p>{l.example}</p><dl><div><dt>Loading + haul</dt><dd>{money(p.beforeDisposalCents)}</dd></div><div><dt>Dump fee (≈ {p.tons} ton)</dt><dd>{p.disposalCents===null?'Rate needed':money(p.disposalCents)}</dd></div><div><dt>Total</dt><dd>{p.totalCents===null?money(p.beforeDisposalCents)+' + dump fee':money(p.totalCents)}</dd></div></dl></article>;})}</div>
    <p className="tiny">Haul fee {money(haulFeeCents)} covers fuel, tie-down and the landfill trip. Weight assumes mixed household junk (about 200 lb per cubic yard).</p>
-   <aside className="note">{landfill.perTonCents===null?<><strong>Dump fee not set yet.</strong> <p>{landfill.name}, {landfill.address}. Charged by scale weight; WM does not publish self-haul rates. Call <a href={'tel:'+landfill.phone.replaceAll('-','')}>{landfill.phone}</a> for the per-ton rate and minimum. Once recorded, the dump fee is added to every load automatically.</p></>:<p><strong>Dump fee:</strong> {money(landfill.perTonCents)}/ton, minimum {money(landfill.minimumCents??0)} at {landfill.name} (checked {landfill.checkedOn}).</p>}</aside>
+   <aside className="note"><p><strong>Dump fee:</strong> {money(landfill.perTonCents??0)}/ton{landfill.confirmed?'':' (planning rate from area reports, set high so you never lose money)'}. The landfill charges a {money(landfill.minimumCents??0)} minimum per trip, so stack small pickups in the trailer and make one dump run; each job carries its weight share, at least {money(disposalFloorCents)}. {landfill.name}, {landfill.address}, {landfill.hours}. <a href={'tel:'+landfill.phone.replaceAll('-','')}>{landfill.phone}</a>.</p>{!landfill.confirmed&&<p className="tiny">On your first trip, ask the scale house for the self-haul per-ton rate and minimum and keep the ticket. Send me the numbers and every estimate will update.</p>}<p><strong>Weight limit: never over {maxLoadLb.toLocaleString()} lb a trip.</strong> Mixed household junk fills the trailer at about {Math.round(trailer.cubicYards*200).toLocaleString()} lb. Heavy debris (shingles, dirt, concrete, plaster) hits the limit at about {heavyDebrisMaxFraction()===0.25?'1/4':heavyDebrisMaxFraction()} of the trailer, so price heavy jobs as more trips.</p></aside>
    <details className="task-methodology"><summary>Items that never go in a regular load</summary><ul>{specialItems.map(s=><li key={s.name}><strong>{s.name}:</strong> {s.note}</li>)}</ul></details>
   </section>}
  </main>;

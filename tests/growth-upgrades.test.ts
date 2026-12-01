@@ -66,4 +66,10 @@ test('site events keep only a kind, a clean path and a broad source',()=>{
  assert.equal(sourceOf('','?utm_medium=email', 'www.yourneighborhoodserviceguy.com'),'email');
  assert.equal(sourceOf('https://www.yourneighborhoodserviceguy.com/services','', 'www.yourneighborhoodserviceguy.com'),null);
  assert.equal(sourceOf('','', 'www.yourneighborhoodserviceguy.com'),'direct');
+ assert.equal(sourceOf('https://www.google.com/','?utm_source=gbp', 'www.yourneighborhoodserviceguy.com'),'gbp','tagged Business Profile link beats the Google referrer');
+ assert.equal(sourceOf('','?utm_source=QR', 'www.yourneighborhoodserviceguy.com'),'flyer');
+ assert.equal(sourceOf('','?utm_source=truck&utm_medium=print', 'www.yourneighborhoodserviceguy.com'),'flyer');
+ assert.equal(sourceOf('https://www.bing.com/','?utm_source=somethingelse', 'www.yourneighborhoodserviceguy.com'),'bing');
+ assert.equal(siteEvent({kind:'call_tap',page:'/',source:'gbp'})?.source,'gbp');
+ assert.equal(siteEvent({kind:'view',page:'/',source:'billboard'}),null);
 });

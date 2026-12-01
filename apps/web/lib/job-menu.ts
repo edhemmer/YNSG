@@ -8,7 +8,7 @@
  *   are priced per visit and are not stretched to the minimum.
  * - Mowing is $40 flat: mow, blow, trim and edge on a standard lot.
  * - Junk/cleanout work is priced by fraction of the 14x6x4 ft trailer, plus a landfill
- *   disposal line added automatically once the landfill rate is recorded.
+ *   disposal line by estimated weight. Never haul more than 4,000 lb per trip.
  * - The menu is a private guide. It never appears on the website or customer documents.
  */
 export type MenuMethod='flat'|'task'|'hourly';
@@ -134,22 +134,38 @@ export const haulFeeCents=3500;
 /** Mixed household junk averages about 200 lb per cubic yard. Heavy debris is quoted separately. */
 export const mixedJunkLbPerCubicYard=200;
 /**
- * DeKalb County Landfill (WM), 18370 Somonauk Rd, DeKalb. Weekdays; charged by scale weight.
- * WM does not publish self-haul rates. Record the per-ton rate and minimum from the scale house
- * (815-758-6906); until then the estimate shows the disposal line as "rate needed".
+ * DeKalb County Landfill (WM), 18370 Somonauk Rd, DeKalb. Mon-Fri 7 AM-3 PM; charged by scale weight.
+ * WM does not publish self-haul rates. Area reports (Nov 30 2026): $40-$75/ton for household
+ * waste, small-load minimums reported around $100-$125, plus the $4.60/ton county host fee.
+ * Planning uses the top of that range so estimates never lose money; replace with the scale-house
+ * rate after the first trip and set confirmed=true.
  */
-export const landfill:{name:string;address:string;phone:string;perTonCents:number|null;minimumCents:number|null;checkedOn:string|null}={
- name:'DeKalb County Landfill (WM)',address:'18370 Somonauk Rd, DeKalb, IL 60115',phone:'815-758-6906',perTonCents:null,minimumCents:null,checkedOn:null,
+export const landfill={
+ name:'DeKalb County Landfill (WM)',address:'18370 Somonauk Rd, DeKalb, IL 60115',phone:'866-676-7150',hours:'Mon-Fri, 7 AM-3 PM',
+ perTonCents:8000 as number|null,      // $75/ton top of range + $4.60 host fee, rounded up
+ minimumCents:10000 as number|null,    // reported small-load minimum, low end
+ confirmed:false,checkedOn:'2026-11-30' as string|null,
 };
+/** Owner rule: a loaded truck and trailer must never exceed 4,000 lb of debris. */
+export const maxLoadLb=4000;
+export const heavyDebrisLbPerCubicYard=1000; // shingles, drywall scraps, dirt, concrete mix (planning average)
+export function heavyDebrisMaxFraction():number{return Math.floor(maxLoadLb/(trailer.cubicYards*heavyDebrisLbPerCubicYard)*8)/8;}
 export function estimatedLoadTons(fraction:number):number{
  return Math.round(trailer.cubicYards*fraction*mixedJunkLbPerCubicYard/2000*100)/100;
 }
-export function disposalCents(fraction:number,dump=landfill):number|null{
+/** Smallest dump share charged on any job. */
+export const disposalFloorCents=2500;
+/**
+ * Dump fee for one job. The landfill minimum is charged per truck trip, so small pickups are
+ * stacked into one dump run and each job carries its weight share (never below the floor).
+ * Pass perTrip=true when a job is hauled on its own trip.
+ */
+export function disposalCents(fraction:number,dump:{perTonCents:number|null;minimumCents:number|null}=landfill,perTrip=false):number|null{
  if(dump.perTonCents===null)return null;
- const byWeight=Math.round(estimatedLoadTons(fraction)*dump.perTonCents);
- return Math.max(byWeight,dump.minimumCents??0);
+ const byWeight=Math.max(Math.round(estimatedLoadTons(fraction)*dump.perTonCents),disposalFloorCents);
+ return perTrip?Math.max(byWeight,dump.minimumCents??0):byWeight;
 }
-export function loadPrice(size:LoadSize,program:'standard'|'community'='standard',rates:Rates=liveDefaultRates,dump=landfill){
+export function loadPrice(size:LoadSize,program:'standard'|'community'='standard',rates:Rates=liveDefaultRates,dump:{perTonCents:number|null;minimumCents:number|null}=landfill){
  const load=trailerLoads.find(l=>l.size===size)!;
  const rate=program==='community'?rates.communityCents:rates.standardCents;
  const laborCents=Math.round(load.loadMinutes*rate/60);
@@ -163,5 +179,14 @@ export const specialItems=[
  {name:'Yard waste',note:'Banned from regular landfill trash. Separate yard-waste load.'},
  {name:'Fridges, freezers, AC units',note:'Need refrigerant removal. Recycler or scrap fee, passed through.'},
  {name:'Paint, chemicals, batteries',note:'Not accepted. Customer uses county household hazardous waste events.'},
- {name:'Shingles, concrete, dirt, brick',note:'Heavy debris: quote by weight. A full trailer can exceed the trailer payload.'},
+ {name:'Shingles, concrete, dirt, brick',note:'Heavy debris: quote by weight. Never exceed 4,000 lb per trip; at about 1,000 lb per cubic yard that is roughly 1/4 trailer. Split into more trips.'},
 ];
+
+/** Junk removal tasks start at a trailer-load price (flat per job, dump share included). */
+const loadItem=(id:string,name:string,matches:string[],size:LoadSize,includes:string,watch?:string):MenuItem=>{const p=loadPrice(size);return {id,service:'Cleanout & removal',name,matches,method:'flat',minutes:p.load.loadMinutes,flatCents:p.totalCents??p.beforeDisposalCents,includes,...(watch?{watch}:{})};};
+jobMenu.push(
+ loadItem('junk-single','Single-item pickup (1/8 trailer)',['Single-item pickup'],'eighth','Carry out, load, haul and dump share for one or two items.','Fridges, TVs, tires: special handling.'),
+ loadItem('junk-furniture','Furniture or mattress removal (1/4 trailer)',['Furniture & mattress removal'],'quarter','A couch plus a few pieces, or a mattress set and frame.'),
+ loadItem('junk-half','Junk removal, half trailer',['Junk removal & haul-away'],'half','Load, haul and dump share. Re-size on site before loading.','Heavy debris: no more than about 1/4 trailer per trip (4,000 lb rule).'),
+ loadItem('junk-full','Cleanout, full trailer',['Move-out & estate cleanout'],'full','Full load, haul and dump. Add sorting time by the hour if needed.'),
+);

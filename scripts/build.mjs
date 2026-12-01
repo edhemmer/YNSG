@@ -75,8 +75,8 @@ const reviewsHtml=reviewsSection(JSON.parse(await readFile(join(source,'data','r
 const meetEdHtml=meetEdVideo({hasVideo:existsSync(join(source,'assets','meet-ed.mp4')),hasPoster:existsSync(join(source,'assets','meet-ed.jpg')),hasCaptions:existsSync(join(source,'assets','meet-ed.vtt'))});
 const serviceManifest=JSON.parse(await readFile(join(source,'assets','services','image-manifest.json'),'utf8'));
 const pages = {
-  '': ['Small Home Repairs & Yard Help in DeKalb, IL', 'Locally owned home and yard help from DeKalb and Sycamore to St. Charles, IL: small home repairs, grab bars, cleanouts, yard work and snow clearing.', 'home'],
-  services: ['Home & Yard Services', 'Lawn mowing, leaf cleanup, mulch, furniture assembly and small cleanouts near St. Charles, Campton Hills, Geneva, Elburn and DeKalb, IL.', 'services'],
+  '': ['Small Home Repairs & Yard Help in DeKalb, IL', 'Locally owned home and yard help from DeKalb and Sycamore to St. Charles, IL: small home repairs, grab bars, junk removal, yard work and snow clearing.', 'home'],
+  services: ['Home & Yard Services', 'Lawn mowing, leaf cleanup, mulch, furniture assembly and junk removal near St. Charles, Campton Hills, Geneva, Elburn and DeKalb, IL.', 'services'],
   'service-area': ['Service Area: DeKalb to St. Charles', 'Home and yard services for DeKalb, Sycamore, Elburn, Lily Lake, Campton Hills, Geneva and St. Charles, IL. See services and request an appointment.', 'service-area'],
   pricing: ['Estimates & Community Rate', 'Fair hourly rates and individual estimates for home and yard services, with a Community Rate for eligible neighbors.', 'pricing'],
   'careers/small-home-jobs': ['Small Home Job Opportunities in DeKalb, IL', 'Bring furniture assembly and practical home-job skills to YNSG in DeKalb, Elburn, St. Charles and nearby communities. Explore the role and apply online.', 'careers-home-support'],
@@ -84,7 +84,7 @@ const pages = {
   careers: ['Home & Yard Careers in DeKalb, IL', 'Bring your home and yard skills to YNSG in DeKalb, Elburn, St. Charles and nearby communities. Veterans encouraged; all qualified applicants welcome.', 'careers'],
   about: ['About Your Neighborhood Service Guy', 'Meet Your Neighborhood Service Guy: small home jobs, lawn care and seasonal yard services in DeKalb, Elburn, St. Charles and nearby Illinois communities.', 'about'],
   request: ['Request a Service Appointment', 'Request home or yard service in DeKalb, Elburn, Campton Hills, St. Charles and nearby communities. No account needed. We confirm appointments after approval.', 'request'],
-  'cleanout-dekalb-il': ['Home Cleanouts | DeKalb to St. Charles', 'Request manageable garage, basement and storage cleanouts in DeKalb, Elburn, St. Charles and nearby communities. Disposal fees may apply.', 'cleanout-dekalb-il'],
+  'cleanout-dekalb-il': ['Junk Removal & Cleanouts in DeKalb, IL', 'Local junk removal in DeKalb, Sycamore and Cortland: furniture, mattresses, appliances, garage and basement cleanouts. We load, haul and do the dump run.', 'cleanout-dekalb-il'],
   'handyman-dekalb-il': ['Small Home Jobs | DeKalb to St. Charles', 'Bring your small home jobs together: furniture assembly, shelving, household setup and minor repairs in DeKalb, Elburn, St. Charles or nearby communities.', 'handyman-dekalb-il'],
   'accessibility-home-safety-dekalb-il': ['Accessibility Help | DeKalb, IL', 'Practical accessibility help: grab bars, wheelchair and walker adjustments, and safer home setups near DeKalb and St. Charles. Community Rate available.', 'accessibility-home-safety-dekalb-il'],
   'lawn-mowing-dekalb-il': ['Lawn Mowing in DeKalb, IL', 'One less job on your weekend list. Request lawn mowing, trimming and edging in DeKalb, Elburn, St. Charles or nearby communities. One-time and recurring care.', 'lawn-mowing-dekalb-il'],
@@ -94,8 +94,8 @@ const pages = {
   'mulch-yard-cleanup-dekalb-il': ['Mulch & Yard Cleanup in DeKalb, IL', 'Mulch, weed pulling, small planting and garden-bed cleanup in DeKalb, Elburn, St. Charles and nearby communities.', 'mulch-yard-cleanup-dekalb-il'],
   'concrete-pressure-washing-dekalb-il': ['Concrete Pressure Washing in DeKalb, IL', 'Refresh your driveway, walks or patio. Request ground-level concrete washing in DeKalb, Elburn, St. Charles and nearby communities. Surface review required.', 'concrete-pressure-washing-dekalb-il'],
   'farm-hand-dekalb-il': ['Farm Hand Services | DeKalb to St. Charles', 'Farm hand services for spring planting, fall harvest support and general farm work from DeKalb toward St. Charles and surrounding Illinois communities.', 'farm-hand-dekalb-il'],
-  'home-yard-help-sycamore-il': ['Home & Yard Help in Sycamore, IL', 'Owner-operated lawn mowing, leaf and mulch work, snow clearing, small home jobs and cleanouts in Sycamore, IL, next door to our DeKalb home base.', 'home-yard-help-sycamore-il'],
-  'home-yard-help-cortland-il': ['Home & Yard Help in Cortland, IL', 'Owner-operated lawn mowing, leaf and mulch work, snow clearing, small home jobs and cleanouts in Cortland, IL, just east of our DeKalb home base.', 'home-yard-help-cortland-il'],
+  'home-yard-help-sycamore-il': ['Home & Yard Help in Sycamore, IL', 'Owner-operated lawn mowing, leaf and mulch work, snow clearing, small home jobs and junk removal in Sycamore, IL, next door to our DeKalb home base.', 'home-yard-help-sycamore-il'],
+  'home-yard-help-cortland-il': ['Home & Yard Help in Cortland, IL', 'Owner-operated lawn mowing, leaf and mulch work, snow clearing, small home jobs and junk removal in Cortland, IL, just east of our DeKalb home base.', 'home-yard-help-cortland-il'],
   privacy: ['Privacy Notice', 'How Your Neighborhood Service Guy handles information submitted through the website.', 'privacy'],
   terms: ['Website Terms', 'Terms for using the Your Neighborhood Service Guy website and request form.', 'terms'],
   accessibility: ['Accessibility', 'Accessible ways to use and contact Your Neighborhood Service Guy.', 'accessibility'],
@@ -105,6 +105,7 @@ const pages = {
   ...(process.env.PUBLISH_HOME_CARE_PLAN==='true'?{'home-care-plan':['Home Care Plan | Year-Round Home & Yard Help','Four seasonal home and yard visits a year, priority booking and 10% off extra hours in DeKalb, Sycamore and St. Charles, IL.','home-care-plan']}:{}),
   unsubscribe: ['Unsubscribe from Emails', 'Stop marketing emails from Your Neighborhood Service Guy. Enter your email address; no account needed.', 'unsubscribe'],
   ...(ssOpen?{'service-saturday':['Enter to Win '+ss.hours+' Hours of Service, Worth $'+ss.approximateValue,'Nominate a neighbor or enter your own home for '+ss.hours+' free hours of home and yard help in DeKalb, Sycamore, Elburn, Geneva and St. Charles, IL.','service-saturday'],'service-saturday-rules':['Service Saturday Official Rules','Official rules for the free Service Saturday giveaway from Your Neighborhood Service Guy LLC in DeKalb, Illinois.','service-saturday-rules']}:{}),
+  'move-out-junk-removal-dekalb-il': ['Move-Out Junk Removal in DeKalb, IL | Near NIU','Moving out near NIU or turning over a rental in DeKalb? We load and haul furniture, mattresses and leftover junk. Dump fees included in your estimate.','move-out-junk-removal-dekalb-il'],
   'home-help': ['Home Help for DeKalb Neighbors: Seasonal Calendar & Who to Call','A seasonal home and yard calendar, a plain guide to which pro to call, and how to get ready for your visit, from your DeKalb-area neighbor.','home-help'],
   'service-agreement': ['Service Agreement', 'How we set the scope, estimate, not-to-exceed cap and timing for every job, with no surprise charges.', 'service-agreement']
 };

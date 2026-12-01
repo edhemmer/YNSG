@@ -2,7 +2,12 @@
 // and a broad "where they came from" category. The category is kept in this tab's session storage so later
 // pages in the same visit keep their original source.
 const SEARCH={google:/(^|\.)google\./,bing:/(^|\.)bing\.com$/,other_search:/(^|\.)(duckduckgo\.com|yahoo\.com|ecosia\.org|search\.brave\.com)$/},SOCIAL={facebook:/(^|\.)(facebook\.com|fb\.com|instagram\.com)$/,nextdoor:/(^|\.)nextdoor\.com$/};
+// Tagged links win: ?utm_source=gbp on the Google Business Profile website link, ?utm_source=flyer on
+// print, QR codes, the truck and yard signs, plus facebook/nextdoor/email tags on posts.
+const TAGS={gbp:'gbp',google_business:'gbp',gmb:'gbp',flyer:'flyer',qr:'flyer',truck:'flyer',sign:'flyer',yard_sign:'flyer',facebook:'facebook',fb:'facebook',instagram:'facebook',ig:'facebook',nextdoor:'nextdoor',email:'email'};
 export function sourceOf(referrer,search,host){
+ const params=new URLSearchParams(search);
+ const tag=TAGS[(params.get('utm_source')||'').toLowerCase()];if(tag)return tag;
  if(/(^|&)utm_medium=email(&|$)/.test(search.replace(/^\?/,'')))return 'email';
  let ref;try{ref=new URL(referrer).hostname;}catch{return 'direct';}
  if(ref===host)return null;

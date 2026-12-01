@@ -17,7 +17,7 @@ const titles={
  request:'Request Home & Yard Service in DeKalb, IL',
  'service-area':'Service Area | St. Charles, Campton Hills & DeKalb',
  'farm-hand-dekalb-il':'Farm Hand Services for Planting & Harvest | DeKalb IL',
- 'cleanout-dekalb-il':'Home Cleanouts | DeKalb to St. Charles',
+ 'cleanout-dekalb-il':'Junk Removal & Cleanouts in DeKalb, IL',
  'handyman-dekalb-il':'Small Home Jobs | DeKalb to St. Charles',
  'accessibility-home-safety-dekalb-il':'Grab Bars & Accessibility Help | DeKalb, IL',
  'lawn-mowing-dekalb-il':'Lawn Mowing in DeKalb, IL',
@@ -34,7 +34,7 @@ const titles={
 // Page-specific service entities describe the visible offer, never a separate location.
 export const localServicePages={
  'farm-hand-dekalb-il':{name:'Seasonal farm hand services',description:'Seasonal farm hand labor for spring planting preparation, fall harvest support, farm cleanup and other agreed ground-level farm tasks from DeKalb toward St. Charles and surrounding Illinois communities; work is subject to safety review and availability.'},
- 'cleanout-dekalb-il':{name:'Household cleanout and removal',description:'Manageable garage, basement and storage-area cleanouts. Scope and access are reviewed before confirming. Disposal fees may apply.'},
+ 'cleanout-dekalb-il':{name:'Junk removal and cleanouts',description:'Residential junk removal and haul-away: furniture, mattresses, household appliances, single-item pickups and garage, basement, storage and move-out cleanouts. Priced by trailer space with disposal included in the estimate. Hazardous waste excluded.'},
  'handyman-dekalb-il':{name:'Small home jobs',description:'Furniture assembly, household setup and small home jobs within our published safety limits.'},
  'accessibility-home-safety-dekalb-il':{name:'Accessibility help',description:'Grab bar installation, manual wheelchair and walker adjustments, lever door handles, lowered closet rods and shelves, bathroom safety setup and clear, well-lit paths. Practical home help, not a medical assessment.'},
  'lawn-mowing-dekalb-il':{name:'Residential lawn mowing',description:'One-time or recurring residential mowing, trimming, edging and blowing clippings off finished surfaces.'},
