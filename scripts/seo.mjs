@@ -17,6 +17,7 @@ const titles={
  request:'Request Home & Yard Service in DeKalb, IL',
  'service-area':'Service Area | St. Charles, Campton Hills & DeKalb',
  'farm-hand-dekalb-il':'Farm Hand Services for Planting & Harvest | DeKalb IL',
+ 'junk-removal-dekalb-il':'Junk Removal in DeKalb, IL',
  'cleanout-dekalb-il':'Home Cleanouts | DeKalb to St. Charles',
  'handyman-dekalb-il':'Small Home Jobs | DeKalb to St. Charles',
  'accessibility-home-safety-dekalb-il':'Grab Bars & Accessibility Help | DeKalb, IL',
@@ -34,6 +35,7 @@ const titles={
 // Page-specific service entities describe the visible offer, never a separate location.
 export const localServicePages={
  'farm-hand-dekalb-il':{name:'Seasonal farm hand services',description:'Seasonal farm hand labor for spring planting preparation, fall harvest support, farm cleanup and other agreed ground-level farm tasks from DeKalb toward St. Charles and surrounding Illinois communities; work is subject to safety review and availability.'},
+ 'junk-removal-dekalb-il':{name:'Junk removal and hauling',description:'Loading and hauling away manageable household junk such as old furniture, boxes and clutter. Size, weight and access are reviewed first; disposal fees may apply. Hazardous materials and large appliances are excluded.'},
  'cleanout-dekalb-il':{name:'Household cleanout and removal',description:'Manageable garage, basement and storage-area cleanouts. Scope and access are reviewed before confirming. Disposal fees may apply.'},
  'handyman-dekalb-il':{name:'Small home jobs',description:'Furniture assembly, household setup and small home jobs within our published safety limits.'},
  'accessibility-home-safety-dekalb-il':{name:'Accessibility help',description:'Grab bar installation, manual wheelchair and walker adjustments, lever door handles, lowered closet rods and shelves, bathroom safety setup and clear, well-lit paths. Practical home help, not a medical assessment.'},

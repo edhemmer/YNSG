@@ -1,7 +1,7 @@
 import {businessIdentity} from '../lib/business-identity.js';
 import {priorityServiceCities} from '../packages/domain/service-geography.mjs';
 import {sortServiceArticles} from '../site/seasonal-services.js';
-import {servicePages,serviceMedia,serviceImage,servicePicker,relatedServices} from './service-experience.mjs';
+import {servicePages,serviceMedia,serviceImage,servicePicker,relatedServices,landingPage} from './service-experience.mjs';
 import {seo,canonicalUrl} from './seo.mjs';
 import {verifyLocalSeo} from './check-local-seo.mjs';
 import {icon} from '../site/icons.js';
@@ -84,6 +84,7 @@ const pages = {
   careers: ['Home & Yard Careers in DeKalb, IL', 'Bring your home and yard skills to YNSG in DeKalb, Elburn, St. Charles and nearby communities. Veterans encouraged; all qualified applicants welcome.', 'careers'],
   about: ['About Your Neighborhood Service Guy', 'Meet Your Neighborhood Service Guy: small home jobs, lawn care and seasonal yard services in DeKalb, Elburn, St. Charles and nearby Illinois communities.', 'about'],
   request: ['Request a Service Appointment', 'Request home or yard service in DeKalb, Elburn, Campton Hills, St. Charles and nearby communities. No account needed. We confirm appointments after approval.', 'request'],
+  'junk-removal-dekalb-il': ['Junk Removal in DeKalb, IL', 'Junk removal in DeKalb, Sycamore, Cortland and nearby: old furniture, boxes and household items loaded and hauled away. Written estimate first.', 'junk-removal-dekalb-il'],
   'cleanout-dekalb-il': ['Home Cleanouts | DeKalb to St. Charles', 'Request manageable garage, basement and storage cleanouts in DeKalb, Elburn, St. Charles and nearby communities. Disposal fees may apply.', 'cleanout-dekalb-il'],
   'handyman-dekalb-il': ['Small Home Jobs | DeKalb to St. Charles', 'Bring your small home jobs together: furniture assembly, shelving, household setup and minor repairs in DeKalb, Elburn, St. Charles or nearby communities.', 'handyman-dekalb-il'],
   'accessibility-home-safety-dekalb-il': ['Accessibility Help | DeKalb, IL', 'Practical accessibility help: grab bars, wheelchair and walker adjustments, and safer home setups near DeKalb and St. Charles. Community Rate available.', 'accessibility-home-safety-dekalb-il'],
@@ -139,6 +140,7 @@ for(const [slug,[title,description]] of Object.entries(pages)){
   body=ssFill(body.replaceAll('{{SERVICE_SATURDAY_BANNER}}',ssBanner)).replaceAll('{{FORM}}',form).replaceAll('{{REVIEWS}}',reviewsHtml).replaceAll('{{MEET_ED_VIDEO}}',meetEdHtml);
   body=body.replaceAll('{{CALLBACK}}',callbackBox());
   if(servicePages[slug]||slug==='farm-hand-dekalb-il')body=body.replace('<p class="service-area-note">',callbackBox('Have a quick question?')+'<p class="service-area-note">');
+  if(servicePages[slug])body=landingPage(slug,body,{phoneDisplay:businessIdentity.phoneDisplay,phoneE164:businessIdentity.phoneE164,hours:businessIdentity.hours.label});
   if(servicePages[slug])body=body.replace('{{SERVICE_IMAGE}}',serviceImage(slug,serviceManifest)).replace('{{SERVICE_PICKER}}',servicePicker(slug)).replace('{{RELATED_SERVICES}}',relatedServices(slug,serviceManifest));
   const path=slug?join(output,slug):output;
   await mkdir(path,{recursive:true});
