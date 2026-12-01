@@ -179,8 +179,8 @@ function WorkflowQuoteForm({request,busy,submit,organization,canLink,onSent}:{re
   <div className="estimate-send-actions"><button type="submit" value="send" name="quoteAction" disabled={!estimate||!details||estimate.totalCents===null||sending}>{sending?'Sending estimate…':'Save & send estimate to customer'}</button></div>
   {sendError&&<p role="alert" className="error">{sendError}</p>}
   <p className="tiny">The customer gets a branded estimate email with an Approve button. When they approve, the agreed quote is saved, the job is prepared and you get an email.</p>
-  <details className="estimate-other-saves"><summary>Other ways to save</summary>
-  {canLink&&<button type="submit" value="agreed" name="quoteAction" disabled={!estimate} className="secondary">Save agreed quote &amp; prepare job</button>}<button type="submit" value="quote" name="quoteAction" disabled={!estimate} className="secondary">Save quote only (no email)</button><p className="tiny">Choose “Save agreed quote” only after the customer has agreed to the work and price. A quote-only save does not create or approve a job. You can still change the price on the job and the invoice later.</p></details>
+  <div className="estimate-other-saves"><p className="tiny">Already agreed in person, or not ready to email?</p>
+  {canLink&&<button type="submit" value="agreed" name="quoteAction" disabled={!estimate} className="secondary">Save agreed quote &amp; prepare job</button>}<button type="submit" value="quote" name="quoteAction" disabled={!estimate} className="secondary">Save quote only (no email)</button><p className="tiny">Choose “Save agreed quote” only after the customer has agreed to the work and price. A quote-only save does not create or approve a job. You can still change the price on the job and the invoice later.</p></div>
  </fieldset></form>;
 }
 
