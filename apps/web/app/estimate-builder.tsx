@@ -4,7 +4,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {invoiceChargeCents} from '../lib/invoice-charge';
 import {liveDefaultRates} from '../lib/job-menu';
-import {calculateEstimate,lineCents,startingLines,newLineKey,type EstimateLine,type EstimateResult} from '../lib/estimate-math';
+import {calculateEstimate,customerLines,lineCents,startingLines,newLineKey,type EstimateLine,type EstimateResult} from '../lib/estimate-math';
 export type {EstimateResult} from '../lib/estimate-math';
 const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const dollars=(c:number)=>(c/100).toFixed(2);
@@ -28,7 +28,7 @@ export default function EstimateBuilder({tasks,rateCents,community,people,minimu
   const s=(nextScope??nextLines.map(l=>'• '+l.description.trim()).join('\n')).trim();
   const m=Math.max(1,Math.min(1440,nextLines.reduce((sum,l)=>sum+(Number.isInteger(l.minutes)?l.minutes:0),0)));
   const rateUnknown=rateCents===null&&override===null&&nextLines.some(l=>l.method==='hours');
-  onChange(t===null||!c||s.length<10||nextLines.some(l=>l.description.trim().length<2)?null:{scope:s,minutes:m,totalCents:rateUnknown?null:t,calculatedCents:c.totalCents},edited);
+  onChange(t===null||!c||s.length<10||nextLines.some(l=>l.description.trim().length<2)?null:{scope:s,minutes:m,totalCents:rateUnknown?null:t,calculatedCents:c.totalCents,lines:customerLines(nextLines,c,people,override!==null&&override!==c.totalCents,minimumMinutes),hourly:nextLines.some(l=>l.method==='hours')},edited);
  };
  const update=(next:EstimateLine[])=>{setLines(next);report(next);};
  const change=(i:number,patch:Partial<EstimateLine>)=>{
