@@ -4,6 +4,7 @@ import './task-time.css';
 import './job-menu.css';
 import './estimate-details.css';
 import './new-estimate.css';
+import './snow-watch.css';
 import '../../../site/request-button.css';
 import type {Metadata} from 'next';import Script from 'next/script';import './style.css';import './owner-day.css';import './customer-records.css';import './invoice-closeout.css';
 import './owner-network.css';
