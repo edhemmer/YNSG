@@ -1,4 +1,5 @@
 import type {InvoiceCredit} from './invoice-credit-contract.ts';
+import {creditTotal} from './invoice-credit-contract.ts';
 export type Submission={name:string;phone:string;email:string;street:string;city:string;postalCode?:string;state?:string;region?:string;description?:string;preferredTime?:string;communityRate?:string;leadSource?:string;referredBy?:string;service?:string;task?:string;services?:{service:string;task:string}[]};
 export type Visit={id:string;request_id:string;job_id?:string|null;status:string;revision:number;start_at:string;end_at:string;arrival_at:string;expires_at:string|null;replaces_id:string|null;customer_response:string};
 export type InboxRequest={id:string;customer_id?:string|null;status:string;revision:number;created_at:string;original_submission:Submission;appointments:Visit[]};
@@ -33,6 +34,20 @@ export function requestStage(r:InboxRequest,now=Date.now()){
  if(r.status==='reviewing')return {label:'Under review',tone:'amber',next:'Choose next step'};
  if(r.status==='quoted')return {label:'Quoted',tone:'violet',next:'Review quote'};
  return {label:r.status.replaceAll('_',' '),tone:'neutral',next:'Open request'};
+}
+/** Where the whole job stands, request through payment, for the Requests list. Attention states (declined, a time to approve) win. */
+export function pipelineStage(r:InboxRequest,quotes:LinkedQuote[],jobs:LinkedJob[],invoices:LinkedInvoice[],now=Date.now()){
+ const base=requestStage(r,now);
+ if(['declined','canceled'].includes(r.status)||r.appointments.some(a=>['proposal','needs_review'].includes(visitState(a,now))))return base;
+ if(invoices.length){const due=invoices.reduce((n,i)=>n+Math.max(0,i.total_cents-i.payments.reduce((t,p)=>t+p.cents,0)-creditTotal(i.credits)),0);
+  return due>0?{label:'Awaiting payment',tone:'amber',next:'Record payment'}:{label:'Paid',tone:'green',next:'View job'};}
+ const live=jobs.filter(j=>j.status!=='canceled');
+ if(live.some(j=>j.status==='completed'))return {label:'Ready to invoice',tone:'amber',next:'Send invoice'};
+ if(live.some(j=>['working','paused'].includes(j.status)))return {label:'In progress',tone:'blue',next:'Continue job'};
+ if(r.appointments.some(a=>visitState(a,now)==='reserved'))return {label:'Scheduled',tone:'green',next:'Manage visit'};
+ if(quotes.some(q=>q.status==='accepted')||live.length)return {label:'Estimate approved',tone:'green',next:'Schedule the work'};
+ if(quotes.some(q=>q.status==='sent'))return {label:'Estimate sent',tone:'violet',next:'Await approval'};
+ return base;
 }
 // Business hours (Mon-Fri, 8 AM-5 PM, Central) a new request has waited. Past 9 business hours (one full
 // business day) it is late: fast replies win most home-service jobs.
