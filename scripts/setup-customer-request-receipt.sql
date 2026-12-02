@@ -6,7 +6,9 @@ revoke all on function private.customer_receipt_current(uuid,uuid) from public,a
 grant execute on function private.customer_receipt_current(uuid,uuid) to service_role;
 create function private.queue_customer_request_receipt() returns trigger language plpgsql security invoker set search_path='' as $$
 begin
- if coalesce(new.original_submission->>'email','')<>'' then
+ if coalesce(new.original_submission->>'email','')<>''
+  and coalesce(new.original_submission->>'source','website')='website'
+  and not coalesce((new.original_submission->>'recurringVisit')::boolean,false) then
   insert into public.outbox(organization_id,event_key,kind,object_id,payload) values(new.organization_id,'request:'||new.id||':customer-receipt','request.customer_receipt',new.id,jsonb_build_object('schemaVersion',1,'recipient',new.original_submission->>'email')) on conflict(organization_id,event_key) do nothing;
  end if;
  return new;
