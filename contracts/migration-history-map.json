@@ -554,6 +554,11 @@
    "file": "20261201120000_customer_estimates.sql",
    "historyVersion": "20261201221427",
    "name": "customer_estimates"
+  },
+  {
+   "file": "20261202010000_one_screen_estimate.sql",
+   "historyVersion": "20261202024825",
+   "name": "one_screen_estimate"
   }
  ],
  "supabaseOnlyHistoricalMigrations": [
@@ -588,8 +593,8 @@
  ],
  "pendingUnappliedMigrations": [
   {
-   "file": "20261202010000_one_screen_estimate.sql",
-   "name": "one_screen_estimate",
+   "file": "20261202030000_snow_watch.sql",
+   "name": "snow_watch",
    "status": "not_applied_to_connected_supabase"
   }
  ]

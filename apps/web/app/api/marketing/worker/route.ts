@@ -4,6 +4,7 @@ import {runMarketing} from '../../../../lib/marketing-worker';
 import {serverDatabase} from '../../../../lib/google-server';
 import {mailTransport} from '../../../../lib/transactional-mail';
 import {sendCentralEmail} from '../../../../lib/central-mail';
+import {runSnowWatch} from '../../../../lib/snow-watch-worker';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
@@ -17,7 +18,9 @@ async function run(request:Request){
  if(!authorized(request))return NextResponse.json({error:'Access is required.'},{status:401,headers});
  const org=process.env.GOOGLE_WORKER_ORGANIZATION_ID;
  if(!org||!/^[0-9a-f-]{36}$/i.test(org))return NextResponse.json({error:'Marketing automation needs setup.'},{status:503,headers});
- try{return NextResponse.json(await runMarketing(org,serverDatabase(),sendCentralEmail,mailTransport),{headers});}
+ // Snow watch rides the same hourly run; a forecast outage never blocks marketing (and vice versa).
+ const snow=await runSnowWatch(org,serverDatabase(),sendCentralEmail,process.env.APP_ORIGIN||'').catch(()=>({error:'SNOW_WATCH_UNAVAILABLE'}));
+ try{return NextResponse.json({...await runMarketing(org,serverDatabase(),sendCentralEmail,mailTransport),snow},{headers});}
  catch{return NextResponse.json({error:'Marketing automation needs attention.'},{status:503,headers});}
 }
 export const GET=run;
