@@ -15,7 +15,7 @@ select public.submit_service_request('20000000-0000-4000-8000-000000000001','mul
 reset role;
 select pg_temp.assert_true((select count(*)=1 from public.service_requests),'retry one request');
 select pg_temp.assert_true((select count(*)=2 from public.service_request_items),'all category items preserved');
-select pg_temp.assert_true((select count(*)=1 from public.outbox),'one owner notification');
+select pg_temp.assert_true((select count(*)=1 from public.outbox where kind<>'request.customer_receipt'),'one owner notification');
 set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
 select public.review_service_request('20000000-0000-4000-8000-000000000001',(select id from public.service_requests),1,'reviewing','operations-review-01');

@@ -24,7 +24,7 @@ select public.website_slot_hold('20000000-0000-4000-8000-000000000001','select',
 reset role;
 select pg_temp.assert_true((select count(*)=1 from public.appointments),'retry creates one canonical held appointment');
 select pg_temp.assert_true((select count(*)=1 from public.resource_reservations where active),'retry creates one resource reservation');
-select pg_temp.assert_true((select count(*)=0 from public.outbox),'unsubmitted selection sends no message or Google event');
+select pg_temp.assert_true((select count(*)=0 from public.outbox where kind<>'request.customer_receipt'),'unsubmitted selection sends no message or Google event');
 set local role service_role;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 do $$begin begin

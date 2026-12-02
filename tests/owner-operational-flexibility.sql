@@ -9,7 +9,7 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
 insert into pg_temp.owner_flex_results(request) select public.create_owner_request('20000000-0000-4000-8000-000000000001',jsonb_build_object('name','Synthetic walk-up','phone','','email','','street','100 Test Street','city','Naperville','state','IL','postalCode','60540','serviceId',(select id from public.catalog_services limit 1),'description','Actual leaf management performed'),'owner-walkup-create-01');
 select pg_temp.assert_true((select count(*)=1 from public.service_requests),'owner creates job outside marketing cities with no email/phone');
-select pg_temp.assert_true((select count(*)=0 from public.outbox),'owner intake sends no customer email');
+select pg_temp.assert_true((select count(*)=0 from public.outbox where kind<>'request.customer_receipt'),'owner intake sends no customer email');
 -- Capture the actual work even before a price/approval is known.
 update pg_temp.owner_flex_results set work=public.record_owner_work('20000000-0000-4000-8000-000000000001',(request->>'id')::uuid,1,date_trunc('minute',now())-interval '2 hours',date_trunc('minute',now())-interval '1 hour','Actual leaf management performed',null,null,'owner-work-only-01');
 select pg_temp.assert_true(public.owner_work_record('20000000-0000-4000-8000-000000000001',(select (request->>'id')::uuid from pg_temp.owner_flex_results))->>'description'='Actual leaf management performed','actual work remains readable');

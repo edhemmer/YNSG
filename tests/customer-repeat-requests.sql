@@ -18,7 +18,7 @@ do $$begin begin perform public.customer_intake_context('20000000-0000-4000-8000
 do $$begin begin perform public.submit_customer_request('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','repeat-request-key-0001','{"services":[{"service":"Lawn care","task":"Mowing"}],"description":"Changed work","preferredTime":"Next week","communityRate":"No","postalCode":"60115"}');raise exception 'TEST FAILED edited retry';exception when raise_exception then if sqlerrm<>'IDEMPOTENCY_CONFLICT' then raise;end if;end;end$$;
 do $$begin begin perform public.submit_customer_request('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','repeat-forged-details-01','{"name":"Forged","services":[{"service":"Lawn care","task":"Mowing"}],"description":"","preferredTime":"","communityRate":"No"}');raise exception 'TEST FAILED contact overwrite';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;end$$;
 reset role;
-select pg_temp.assert_true((select count(*)=1 from public.outbox),'one owner notice committed');
+select pg_temp.assert_true((select count(*)=1 from public.outbox where kind<>'request.customer_receipt'),'one owner notice committed');
 select pg_temp.assert_true((select count(*)=1 from public.audit_events where actor_id='00000000-0000-4000-8000-000000000003'),'customer actor audited');
 update public.contacts set phone='5551111111';
 set local role authenticated;

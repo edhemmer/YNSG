@@ -42,7 +42,7 @@ do $$begin
 end $$;
 reset role;
 select pg_temp.assert_true((select count(*)=1 from public.service_requests),'one durable request on retry');
-select pg_temp.assert_true((select count(*)=1 from public.outbox),'one owner notification intent');
+select pg_temp.assert_true((select count(*)=1 from public.outbox where kind='request.owner_notification'),'one owner notification intent');
 select pg_temp.assert_true((select count(*)=1 from public.audit_events),'one audit event');
 select pg_temp.assert_true((select count(*)=0 from public.memberships where user_id='00000000-0000-4000-8000-000000000003'),'guest does not acquire staff identity');
 
@@ -62,7 +62,7 @@ select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-
 select pg_temp.assert_true((select count(*)=1 from public.customers),'customer sees own explicit relationship only');
 select pg_temp.assert_true((select count(*)=0 from public.service_requests),'unlinked request not claimed by email');
 select pg_temp.assert_true(not private.customer_allowed('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',true,true),'delegate lacks billing/approval by default');
-select pg_temp.assert_true((select count(*)=0 from public.outbox),'customer cannot read internal notification');
+select pg_temp.assert_true((select count(*)=0 from public.outbox where kind<>'request.customer_receipt'),'customer cannot read internal notification');
 reset role;
 update public.memberships set revoked_at=now() where user_id='00000000-0000-4000-8000-000000000001';
 set local role authenticated;

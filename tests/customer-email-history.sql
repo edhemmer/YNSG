@@ -5,6 +5,8 @@ insert into public.service_requests(organization_id,id,customer_id,service_id,pr
 -- Same email, but no customer link: must never be attributed to customer one.
 insert into public.service_requests(organization_id,id,service_id,privacy_version,original_submission)
  select s.organization_id,'71000000-0000-4000-8000-000000000002',s.id,'test-only','{"service":"Lawn care","task":"Mowing","email":"one@example.invalid"}' from public.catalog_services s limit 1;
+-- The website-only receipt trigger queues its own receipt for these synthetic requests; use only the explicit rows below.
+delete from public.outbox where organization_id='20000000-0000-4000-8000-000000000001' and event_key in ('request:71000000-0000-4000-8000-000000000001:customer-receipt','request:71000000-0000-4000-8000-000000000002:customer-receipt');
 insert into public.outbox(organization_id,id,event_key,kind,object_id,payload,status,created_at) values
  ('20000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000001','test-receipt-1','request.customer_receipt','71000000-0000-4000-8000-000000000001','{"recipient":"one@example.invalid"}','accepted',now()-interval '3 days'),
  ('20000000-0000-4000-8000-000000000001','72000000-0000-4000-8000-000000000002','test-owner-1','request.owner_notification','71000000-0000-4000-8000-000000000001','{}','accepted',now()-interval '3 days'),
