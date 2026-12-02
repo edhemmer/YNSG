@@ -1,6 +1,8 @@
 export function emailEscape(value: unknown): string;
 export function emailParagraph(text: string): string;
 export function emailButton(label: string, url: string, secondary?: boolean): string;
+export function emailSummary(title: string, rows: [string, string][]): string;
+export function emailSteps(title: string, steps: string[]): string;
 export function emailCallout(title: string, text: string, tone?: "gold" | "green" | "navy"): string;
 export type EmailIdentity = {logoUrl?: string | null; ownerName?: string | null; phone?: string | null; website?: string | null; social?: {facebook?: string | null; instagram?: string | null}; audience?: 'owner' | 'customer'};
 export const YNSG_EMAIL_IDENTITY: Readonly<EmailIdentity>;
