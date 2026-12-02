@@ -4,7 +4,9 @@ import {useEffect,useState,type ReactNode} from 'react';
 import JobRecordTabs, {type JobPanel} from './job-record-tabs';
 
 /** Shared record frame for office and assigned-field work. Business commands stay in the panels. */
-export default function JobWorkspace({id,title,address,kind,status,panel,onPanel,blocked,actions,context,feedback,children,className='',label}:{
+export type JobProgressStep={label:string;state:'done'|'current'|'todo'};
+export default function JobWorkspace({id,title,address,kind,status,panel,onPanel,blocked,actions,context,feedback,children,className='',label,progress}:{
+  progress?:JobProgressStep[];
   id:string; title:string; address:string; kind:string; status:string;
   panel:JobPanel; onPanel:(panel:JobPanel)=>void; blocked:boolean;
   actions:ReactNode; context:ReactNode; feedback?:ReactNode; children:ReactNode;
@@ -27,6 +29,7 @@ export default function JobWorkspace({id,title,address,kind,status,panel,onPanel
       </div>
       <div className="field-contact-actions">{actions}</div>
     </header>
+    {progress&&progress.length>0&&<ol className="job-progress" aria-label="Where this job stands">{progress.map(step=><li key={step.label} className={'job-progress-'+step.state} aria-current={step.state==='current'?'step':undefined}><span className="job-progress-dot" aria-hidden="true">{step.state==='done'?'✓':''}</span><span className="job-progress-label">{step.label}<span className="sr-only">{step.state==='done'?' (done)':step.state==='current'?' (next)':''}</span></span></li>)}</ol>}
     <JobRecordTabs id={id} panel={panel} onChange={onPanel} blocked={blocked}/>
     {feedback}
     <div className="job-workspace-grid">
