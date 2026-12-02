@@ -1,0 +1,34 @@
+-- Synthetic fixture transaction starts in foundation.sql. One-screen estimate: new client + send, existing client + save.
+update public.organizations set status='active' where id='20000000-0000-4000-8000-000000000001';
+insert into public.configuration_versions(organization_id,version,settings) values('20000000-0000-4000-8000-000000000001',2,'{"displayName":"Synthetic Company","sender":"owner@example.invalid","notificationRecipient":"owner@example.invalid","region":"IL","policyVersion":"test","privacyVersion":"test-only","hourly":{"standardCents":7000,"communityCents":4500,"minimumMinutes":120}}');
+update public.catalog_services set compliance='approved' where organization_id='20000000-0000-4000-8000-000000000001';
+insert into private.google_accounts(organization_id,revision,encrypted_tokens,email,subject,scopes,gmail_test,test_key) values('20000000-0000-4000-8000-000000000001',1,'synthetic-ciphertext','owner@example.invalid','synthetic-account',array['https://www.googleapis.com/auth/gmail.send'],'accepted','90000000-0000-4000-8000-000000000001');
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
+select public.configure_mail_delivery('20000000-0000-4000-8000-000000000001',true,1,'90000000-0000-4000-8000-000000000001',2,'one-screen-mail-enable-01');
+create temporary table one_screen(k text,r jsonb) on commit drop;
+do $$declare svc uuid:=(select id from public.catalog_services where organization_id='20000000-0000-4000-8000-000000000001' limit 1);
+ doc jsonb:='{"title":"Snow Removal Estimate","services":["Snow Removal"],"lines":[{"description":"Driveway and walks, per visit","cents":7000}],"conditions":"• Starts at 2 inches.","paymentTerms":"Zelle or cash.","validDays":30}';
+ client jsonb:='{"name":"Snowy Neighbor","phone":"815-555-0100","email":"Snowy@Example.invalid","street":"1 Test St","city":"DeKalb","state":"IL","postalCode":"60115"}';a jsonb;b jsonb;
+begin
+ begin perform public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('client',client-'phone'-'email','serviceId',svc,'minutes',30,'document',doc,'send',true),'one-screen-key-bad-0001');raise exception 'TEST FAILED no contact';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
+ begin perform public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('client',jsonb_set(client,'{postalCode}','"601"'),'serviceId',svc,'minutes',30,'document',doc,'send',true),'one-screen-key-bad-0002');raise exception 'TEST FAILED zip';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
+ a:=public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('client',client,'serviceId',svc,'minutes',30,'document',doc,'send',true),'one-screen-key-0000001');
+ b:=public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('client',client,'serviceId',svc,'minutes',30,'document',doc,'send',true),'one-screen-key-0000001');
+ perform pg_temp.assert_true(a=b and (a->>'sent')::boolean and a->>'recipient'='snowy@example.invalid','new client estimate is sent once and replays');
+ insert into one_screen values('new',a);
+ b:=public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('customerId',a->>'customer','serviceId',svc,'minutes',60,'document',jsonb_set(jsonb_set(doc,'{lines,0,cents}','4000'),'{lines,0,description}','"Mow, trim, edge"'),'send',false),'one-screen-key-0000002');
+ perform pg_temp.assert_true(b->>'customer'=a->>'customer' and not (b->>'sent')::boolean,'existing client reused; saved without sending');
+ insert into one_screen values('existing',b);
+end$$;
+select pg_temp.assert_true((select count(*)=1 from public.customers where display_name='Snowy Neighbor'),'no duplicate client');
+select pg_temp.assert_true((select labor_cents=7000 from public.quote_versions v join one_screen o on o.k='new' and v.quote_id=(o.r->>'quote')::uuid),'quote total is the line total');
+select pg_temp.assert_true((select count(*)=1 from public.outbox x join one_screen o on o.k='new' and x.object_id=(o.r->>'quote')::uuid where x.kind='quote.published'),'estimate email queued');
+select pg_temp.assert_true((select count(*)=0 from public.outbox x join one_screen o on o.k='existing' and x.object_id=(o.r->>'quote')::uuid),'saved estimate sends nothing');
+select pg_temp.assert_true((select total_cents=4000 and recipient='snowy@example.invalid' from public.estimate_documents d join one_screen o on o.k='existing' and d.quote_id=(o.r->>'quote')::uuid),'saved estimate keeps its document for sending later');
+select pg_temp.assert_true((select q.status='sent' and r.status='quoted' from public.quotes q join public.service_requests r on r.organization_id=q.organization_id and r.id=q.request_id join one_screen o on o.k='new' and q.id=(o.r->>'quote')::uuid),'request moves to quoted with an open estimate');
+select pg_temp.assert_true(jsonb_array_length(public.estimate_clients('20000000-0000-4000-8000-000000000001','555-0100'))=1 and public.estimate_clients('20000000-0000-4000-8000-000000000001','snowy')->0->>'street'='1 Test St','client search by phone or name returns address');
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000002","session_id":"10000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
+do $$begin begin perform public.estimate_clients('20000000-0000-4000-8000-000000000001','');raise exception 'TEST FAILED cross tenant';exception when insufficient_privilege then null;end;end$$;
+reset role;
+rollback;
