@@ -59,3 +59,11 @@
 .ne-backdrop .ne-search input,.ne-backdrop .ne-picker-top input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2352636c' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:14px center!important;padding-left:42px!important}
 .ne-backdrop .ne-line-price input:focus{outline:none}.ne-backdrop .ne-line-price:focus-within{border-color:#315842;box-shadow:0 0 0 3px #3158421f}
 .ne-backdrop .ne-terms-toggle{justify-content:space-between!important;text-align:left!important}.ne-backdrop .ne-terms-toggle>span:first-child{flex:1}
+/* The estimate window is always light. Without this, a phone in dark mode makes typed text white on white. */
+.ne-backdrop{color-scheme:light}
+.ne-backdrop input,.ne-backdrop textarea,.ne-backdrop select{color:#10283c!important;-webkit-text-fill-color:#10283c;caret-color:#315842}
+.ne-backdrop input::placeholder,.ne-backdrop textarea::placeholder{color:#7b8a92;-webkit-text-fill-color:#7b8a92;opacity:1}
+.ne-backdrop input:disabled,.ne-backdrop textarea:disabled,.ne-backdrop select:disabled{color:#52636c;-webkit-text-fill-color:#52636c}
+.ne-backdrop{--ink:#10283c;--navy:#10283c;--paper:#f8f6ef;--line:#d6dfd7;--green:#315842;color:#10283c}
+.ne-backdrop .ne-total,.ne-backdrop .ne-total span,.ne-backdrop .ne-total strong{color:#10283c}
+.ne-backdrop .ne-foot-actions button:first-child{background:#fff!important;color:#10283c!important;border:2px solid #10283c!important}.ne-backdrop .ne-foot-actions button:first-child:disabled{color:#7b8a92!important;border-color:#c9d3ce!important}
