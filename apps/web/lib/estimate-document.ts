@@ -78,3 +78,15 @@ export const defaultPaymentTerms='Payment is due when the work is done. We accep
 export const defaultValidDays=30;
 
 export function estimateNumber(quote:string,version:number){return quote.replace(/-/g,'').slice(0,6).toUpperCase()+'-'+version;}
+
+// One-screen estimate: new client (or an existing one), services priced from the job menu, then save or send.
+const zip=/^\d{5}(-\d{4})?$/;
+export const estimateClientSchema=z.object({name:z.string().trim().min(2).max(160).regex(plain),phone:z.string().trim().max(35).regex(plain),email:z.union([z.email().max(254),z.literal('')]),
+ street:z.string().trim().min(2).max(200).regex(plain),city:z.string().trim().min(2).max(80).regex(plain),state:z.string().trim().min(2).max(80).regex(plain),postalCode:z.string().trim().regex(zip)}).strict()
+ .refine(c=>Boolean(c.phone||c.email),{message:'Enter a phone number or email.',path:['phone']});
+export const existingClientExtras=z.object({phone:z.string().trim().max(35).regex(plain).optional(),email:z.union([z.email().max(254),z.literal('')]).optional(),
+ street:z.string().trim().max(200).regex(plain).optional(),city:z.string().trim().max(80).regex(plain).optional(),state:z.string().trim().max(80).regex(plain).optional(),postalCode:z.string().trim().max(10).optional()}).strict();
+export const estimateNewInput=z.object({organization:z.uuid(),key:z.string().min(16).max(100),serviceId:z.uuid(),minutes:z.number().int().min(1).max(1440),send:z.boolean(),
+ customerId:z.uuid().optional(),client:z.union([estimateClientSchema,existingClientExtras]).optional(),
+ document:estimateDocumentSchema.refine(d=>d.lines.every(l=>l.cents!==null),{message:'Every line needs a price.'})}).strict()
+ .refine(v=>v.customerId?true:estimateClientSchema.safeParse(v.client).success,{message:'Enter the client details.',path:['client']});
