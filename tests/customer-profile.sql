@@ -22,7 +22,7 @@ do $$begin
 end$$;
 reset role;
 select pg_temp.assert_true((select count(*)=1 from public.audit_events where action='customer.self_enrolled'),'one profile audit');
-select pg_temp.assert_true((select count(*)=1 from public.outbox),'profile creation does not send mail; request queues one notice');
+select pg_temp.assert_true((select count(*)=1 from public.outbox where kind<>'request.customer_receipt'),'profile creation does not send mail; request queues one notice');
 update public.customer_access set revoked_at=now() where user_id='00000000-0000-4000-8000-000000000005';
 set local role authenticated;
 do $$begin

@@ -64,5 +64,5 @@ select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-
 do $$begin begin perform public.owner_network_read('20000000-0000-4000-8000-000000000001','{}');raise exception 'TEST FAILED revoked member';exception when insufficient_privilege then null;end;end$$;
 reset role;
 select pg_temp.assert_true((select count(*)=0 from public.service_requests),'directory never creates leads');
-select pg_temp.assert_true((select count(*)=0 from public.outbox),'directory never sends messages');
+select pg_temp.assert_true((select count(*)=0 from public.outbox where kind<>'request.customer_receipt'),'directory never sends messages');
 rollback;

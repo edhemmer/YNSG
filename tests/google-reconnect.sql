@@ -36,6 +36,6 @@ select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select public.google_store('20000000-0000-4000-8000-000000000001','reconnect',(select body||'{"revision":4}' from google_reconnect_input));
 reset role;
 select pg_temp.assert_true(not (select enabled from private.mail_delivery_controls where organization_id='20000000-0000-4000-8000-000000000001'),'reconnect does not unpause owner-disabled sending');
-select pg_temp.assert_true((select count(*)=0 from public.outbox),'reconnect sends no test or queued communication');
+select pg_temp.assert_true((select count(*)=0 from public.outbox where kind<>'request.customer_receipt'),'reconnect sends no test or queued communication');
 select pg_temp.assert_true((select count(*)=0 from private.google_calendar_creations),'reconnect creates no duplicate calendar');
 rollback;

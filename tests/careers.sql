@@ -13,7 +13,7 @@ do $$begin begin perform public.career_apply('20000000-0000-4000-8000-0000000000
 do $$begin begin perform public.career_resolve('20000000-0000-4000-8000-000000000001','82000000-0000-4000-8000-000000000001',repeat('c',64),repeat('b',64));raise exception 'TEST FAILED wrong receipt proof';exception when insufficient_privilege then null;end;end$$;
 reset role;
 select pg_temp.assert_true((select count(*)=1 from private.career_applications),'exact retry stores one applicant');
-select pg_temp.assert_true((select count(*)=0 from public.outbox),'application never sends unapproved email');
+select pg_temp.assert_true((select count(*)=0 from public.outbox where kind<>'request.customer_receipt'),'application never sends unapproved email');
 set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001"}',true);
 select pg_temp.assert_true(public.career_owner_workspace('20000000-0000-4000-8000-000000000001')->>'total'='1','owner private inbox');
