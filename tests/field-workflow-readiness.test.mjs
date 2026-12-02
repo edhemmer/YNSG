@@ -110,7 +110,7 @@ test('the single field screen links invoice and payment decisions to their exist
  assert.match(source,/task\.kind==='payment'&&/);
  assert.match(source,/<InvoicePayments streamlined guided/);
  assert.match(source,/id=\{i\.id===paymentTarget\?'field-payment-record':'field-payment-'\+i\.id\}/);
- assert.match(source,/Open an invoice to refresh and verify/);
+ assert.match(source,/Open the invoice to refresh and verify/);
 });
 
 test('payment shortcut prefers an invoice with a recorded outstanding balance',()=>{
@@ -125,7 +125,7 @@ test('payment step presents a saved outstanding balance rather than an invented 
  assert.match(source,/const totalOutstanding=paymentInvoices\.reduce/);
  assert.match(source,/money\(totalOutstanding\)/);
  assert.match(source,/Saved records show no remaining balance/);
- assert.match(source,/Open an invoice to refresh and verify/);
+ assert.match(source,/Open the invoice to refresh and verify/);
 });
 
 test('missing authorized job does not present a misleading ready-to-start action',()=>{
@@ -155,7 +155,7 @@ test('payment and settlement never appear without an authoritative invoice',()=>
 
 test('saved payment overview explicitly requires an invoice refresh before recording payment',()=>{
  const source=readFileSync('apps/web/app/service-workflow.tsx','utf8');
- assert.match(source,/Based on saved records\. Open an invoice to refresh and verify the latest balance/);
+ assert.match(source,/Balance shown from saved records\. Open the invoice to refresh and verify it/);
  assert.match(source,/paymentBalanceNote/);
 });
 

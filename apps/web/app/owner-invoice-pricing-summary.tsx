@@ -18,7 +18,7 @@ export default function OwnerInvoicePricingSummary({organization,job}:{organizat
  },[organization,job]);
  if(status==='missing')return null;
  return <details className="owner-invoice-pricing-summary">
-  <summary>Owner-only service value & pricing history</summary>
+  <summary>Your private pricing notes (customer never sees this)</summary>
   {status==='loading'&&<p role="status">Loading private invoice calculation…</p>}
   {status==='error'&&<p role="alert">Private pricing history could not be loaded. This does not change the issued invoice.</p>}
   {pricing&&<><table><thead><tr><th scope="col">Service</th><th scope="col">Standard</th><th scope="col">Billed</th></tr></thead><tbody>{pricing.services.map((line,i)=><tr key={i}><td>{line.description}<small>{line.method==='hourly'?`Hourly · ${line.minutes} minutes at ${money(line.hourlyRateCents||0)}/hour`:'Fixed rate'}</small></td><td>{money(line.standardCents)}</td><td>{money(line.billedCents)}</td></tr>)}</tbody></table>

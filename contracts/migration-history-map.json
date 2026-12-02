@@ -559,6 +559,11 @@
    "file": "20261202010000_one_screen_estimate.sql",
    "historyVersion": "20261202024825",
    "name": "one_screen_estimate"
+  },
+  {
+   "file": "20261202120000_website_only_request_receipt.sql",
+   "historyVersion": "20261202114659",
+   "name": "website_only_request_receipt"
   }
  ],
  "supabaseOnlyHistoricalMigrations": [
