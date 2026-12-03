@@ -5,15 +5,15 @@ import {estimateMessage,estimateLinkToken,estimateLinkUrl,estimateApprovedMessag
 import {customerLines,calculateEstimate,type EstimateLine} from '../apps/web/lib/estimate-math.ts';
 
 test('one service titles the estimate by name; two or more make a Multi-Service Estimate',()=>{
- assert.equal(estimateTitle(['Snow clearing']),'Snow Removal Estimate');
+ assert.equal(estimateTitle(['Snow clearing']),'Snow Clearing Estimate');
  assert.equal(estimateTitle(['mulch']),'Mulch Estimate');
- assert.equal(estimateTitle(['Snow clearing','Snow Removal']),'Snow Removal Estimate','duplicates collapse');
+ assert.equal(estimateTitle(['Snow clearing','snow removal']),'Snow Clearing Estimate','old name collapses into Snow Clearing');
  assert.equal(estimateTitle(['Snow clearing','Lawn care']),'Multi-Service Estimate');
  assert.deepEqual(uniqueServices(['Lawn care','lawn care','  ','Grab bar installation']),['Lawn Care','Grab Bar Installation']);
 });
 
 test('default conditions follow the services and the owner decisions on snow and payment',()=>{
- const snow=defaultConditions(['Snow Removal'],false);
+ const snow=defaultConditions(['Snow Clearing'],false);
  assert.match(snow,/2 inches or more/);assert.match(snow,/per visit/);assert.doesNotMatch(snow,/two-hour minimum/);
  assert.match(defaultConditions(['Small home jobs'],true),/two-hour minimum/);
  assert.match(defaultConditions(['Junk Removal'],false),/disposal fees are included/i);
@@ -22,7 +22,7 @@ test('default conditions follow the services and the owner decisions on snow and
 });
 
 test('document contract rejects markup, mixed pricing and oversize input',()=>{
- const ok={title:'Snow Removal Estimate',services:['Snow Removal'],lines:[{description:'Driveway and walks, per visit',cents:7000}],conditions:'• Starts at 2 inches.',paymentTerms:'Zelle or cash.',validDays:30};
+ const ok={title:'Snow Clearing Estimate',services:['Snow Clearing'],lines:[{description:'Driveway and walks, per visit',cents:7000}],conditions:'• Starts at 2 inches.',paymentTerms:'Zelle or cash.',validDays:30};
  assert.ok(estimateDocumentSchema.safeParse(ok).success);
  assert.equal(estimateDocumentSchema.safeParse({...ok,title:'<script>'}).success,false);
  assert.equal(estimateDocumentSchema.safeParse({...ok,lines:[...ok.lines,{description:'Salt',cents:null}]}).success,false);
@@ -46,13 +46,13 @@ test('estimate email is branded, escaped, and carries the private approval link 
  assert.match(token,/^[A-Za-z0-9_-]{43}$/);assert.notEqual(token,estimateLinkToken('org','outbox-2',key));
  const url=estimateLinkUrl('https://app.example.invalid',token);
  assert.equal(url,'https://app.example.invalid/estimate#token='+token);
- const m=estimateMessage({company:'Synthetic Co',recipient:'a@example.invalid',name:'Pat <b>Doe</b>',address:'1 Test St, DeKalb',title:'Multi-Service Estimate',services:['Snow Removal','Lawn Care'],
+ const m=estimateMessage({company:'Synthetic Co',recipient:'a@example.invalid',name:'Pat <b>Doe</b>',address:'1 Test St, DeKalb',title:'Multi-Service Estimate',services:['Snow Clearing','Lawn Care'],
   lines:[{description:'Driveway',cents:7000},{description:'Mow',cents:4000}],totalCents:11000,conditions:'• One',paymentTerms:'Zelle or cash.',validUntil:'2026-12-31T12:00:00Z',number:'ABC123-1',url});
  assert.equal(m.subject,'Multi-Service Estimate from Synthetic Co');
- assert.match(m.html,/Snow Removal · Lawn Care/);assert.match(m.html,/\$110\.00/);assert.match(m.html,/Review &amp; approve estimate/);
+ assert.match(m.html,/Snow Clearing · Lawn Care/);assert.match(m.html,/\$110\.00/);assert.match(m.html,/Review &amp; approve estimate/);
  assert.doesNotMatch(m.html,/<b>Doe<\/b>/);assert.match(m.body,/Estimate total: \$110\.00/);
- const single=estimateMessage({company:'Synthetic Co',recipient:'a@example.invalid',name:'Pat',address:'',title:'Snow Removal Estimate',services:['Snow Removal'],lines:[{description:'Driveway',cents:null}],totalCents:7000,conditions:'',paymentTerms:'',validUntil:'2026-12-31T12:00:00Z',number:'X-1',url});
+ const single=estimateMessage({company:'Synthetic Co',recipient:'a@example.invalid',name:'Pat',address:'',title:'Snow Clearing Estimate',services:['Snow Clearing'],lines:[{description:'Driveway',cents:null}],totalCents:7000,conditions:'',paymentTerms:'',validUntil:'2026-12-31T12:00:00Z',number:'X-1',url});
  assert.doesNotMatch(single.html,/ · Lawn/);assert.doesNotMatch(single.html,/>Conditions</);
- const owner=estimateApprovedMessage({company:'Synthetic Co',to:'owner@example.invalid',name:'Pat',address:'1 Test St',title:'Snow Removal Estimate',totalCents:7000,signer:'Pat Doe',ownerUrl:'https://app.example.invalid/owner?request=x'});
+ const owner=estimateApprovedMessage({company:'Synthetic Co',to:'owner@example.invalid',name:'Pat',address:'1 Test St',title:'Snow Clearing Estimate',totalCents:7000,signer:'Pat Doe',ownerUrl:'https://app.example.invalid/owner?request=x'});
  assert.equal(owner.subject,'Estimate approved: Pat');assert.match(owner.body,/Typed name: Pat Doe/);
 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {estimateNewInput} from '../apps/web/lib/estimate-document.ts';
 
-const doc={title:'Snow Removal Estimate',services:['Snow Removal'],lines:[{description:'Driveway and walks, per visit',cents:7000}],conditions:'• Starts at 2 inches.',paymentTerms:'Zelle or cash.',validDays:30};
+const doc={title:'Snow Clearing Estimate',services:['Snow Clearing'],lines:[{description:'Driveway and walks, per visit',cents:7000}],conditions:'• Starts at 2 inches.',paymentTerms:'Zelle or cash.',validDays:30};
 const base={organization:crypto.randomUUID(),key:'k'.repeat(24),serviceId:crypto.randomUUID(),minutes:30,send:true,document:doc};
 const client={name:'Pat Sample',phone:'815-555-0100',email:'',street:'1 Test St',city:'DeKalb',state:'IL',postalCode:'60115'};
 
