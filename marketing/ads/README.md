@@ -1,6 +1,12 @@
-# YNSG Ad Set — November 2026
+# YNSG Ad Set — December 2026
 
-30 finished ad images: 5 campaigns × English and Spanish × 3 Meta placements. Every ad uses a real job photo, the approved logo on white, brand colors (navy #10283C, forest #2F5B3F, sun #EDBD6B), the Outfit font, and the website written as **YourNeighborhoodServiceGuy.com**. No phone number appears anywhere, and nothing claims insurance or certification.
+34 finished ad images: 6 campaigns, English and Spanish (Service Saturday is English only), 3 Meta placements each, plus the Service Saturday link preview.
+
+**The look is homemade on purpose.** The goal is ads that look like a local owner made them, not the glossy, over-colored AI template everyone else is running. Two plain looks are mixed through the set:
+- **Photo ads** (trusted neighbor, accessibility, leaf before/after): the real job photo as taken, with no color wash, plus a plain white strip with the logo, one line, the website and the phone.
+- **Flyer ads** (holiday-ready, winter list, Service Saturday): a simple white paper flyer with a headline, a short list, the phone and website, and sometimes one snapshot.
+
+No pill badges, gradients, glow, drop shadows or big buttons. Every ad shows the website, written as **YourNeighborhoodServiceGuy.com** and a little larger than the phone number, **815-680-1775**. Nothing claims insurance or certification, and nothing promises "no trip charge."
 
 | Size | Use it for | Text safe zone |
 |---|---|---|
@@ -12,13 +18,13 @@
 
 ---
 
-## 1. Accessibility & home safety (`accessibility/`) — run year-round
+## 1. Accessibility help (`accessibility/`) — run year-round
 **Photo:** real wheelchair adjustment; resident's personal photos blurred, no faces.
-**Primary text (EN):** New: grab bars, wheelchair and walker tune-ups, lever handles and lower closet shelves. Practical help so you or someone you love can stay safe at home. Seniors 70+, veterans, single parents and neighbors with disabilities can ask for our $45/hr Community Rate.
-**Headline:** Safer at home, starting this week
+**Primary text (EN):** Grab bars, wheelchair and walker tune-ups, lever handles and lower closet shelves. Practical help so you or someone you love can get around home more easily. Seniors 70+, veterans, single parents and neighbors with disabilities can ask for our $45/hr Community Rate.
+**Headline:** Accessibility help around the house
 **Description:** Clear estimates · DeKalb to St. Charles
-**Primary text (ES):** Nuevo: barras de apoyo, ajuste de sillas de ruedas y andaderas, manijas de palanca y repisas más bajas. Ayuda práctica para que usted o un ser querido viva seguro en casa. Mayores de 70, veteranos, padres solteros y personas con discapacidad pueden pedir nuestra Tarifa Comunitaria de $45/hora.
-**Headline (ES):** Más seguro en casa, desde esta semana
+**Primary text (ES):** Barras de apoyo, ajuste de sillas de ruedas y andaderas, manijas de palanca y repisas más bajas. Ayuda práctica para que usted o un ser querido se mueva con más facilidad en casa. Mayores de 70, veteranos, padres solteros y personas con discapacidad pueden pedir nuestra Tarifa Comunitaria de $45/hora.
+**Headline (ES):** Ayuda de accesibilidad en casa
 **Landing page:** /accessibility-home-safety-dekalb-il
 **Who to target:** adult children ages 40–65 within 25 miles (they book for parents), plus ages 65+. Also share in caregiver and senior Facebook groups, and leave printed copies at senior centers, the VFW and the American Legion.
 
@@ -40,10 +46,13 @@
 **Primary text (ES):** Ayuda local para el hogar y el jardín, de DeKalb a St. Charles. Presupuestos claros, y usted aprueba un límite de costo antes de empezar.
 
 ## 5. Winter list (`winter-list/`) — run now until the first snow
-**Primary text (EN):** Get on our snow list before the first storm: driveways, walks and accessible entries, priced per visit.
-**Headline:** Snow season? Get on the list.
-**Primary text (ES):** Apúntese en nuestra lista antes de la primera nevada: entradas, banquetas y accesos, con precio por visita.
+**Primary text (EN):** Get on our snow clearing list before the first storm: driveways, walks and entries, priced per visit. We come out when 2 inches or more falls.
+**Headline:** Snow clearing. Get on our list.
+**Primary text (ES):** Apúntese en nuestra lista de limpieza de nieve antes de la primera nevada: entradas, banquetas y accesos, con precio por visita. Vamos cuando caen 2 pulgadas o más.
 **Landing page:** /snow-removal-dekalb-il
+
+## 6. Service Saturday (`service-saturday/`) — run until entries close
+Post copy and Facebook giveaway rules are in `marketing/campaigns/service-saturday/facebook-post.md`. The images take their dates from `site/data/service-saturday.js` (entries close January 17, drawing January 19, work January 23, 2027).
 
 ---
 
@@ -54,10 +63,11 @@
 - Paid ads cost money. Per your rule, nothing here was purchased or scheduled. You decide the budget in Meta Business Suite.
 
 ## Rebuilding or adding ads
-The generator in `marketing/tools/ad-generator/` renders every size and language from the photo library:
+The generator in `marketing/tools/ad-generator/` renders every size and language from the photo library. It stops with an error if any text spills out of its space.
 ```
 cd marketing/tools/ad-generator
-npm i --no-save @fontsource/outfit@5.2.8 playwright
-node make-ads.cjs ../../job-photos ../../ads
+npm i --no-save @fontsource/outfit playwright
+node make-ads.cjs ../../job-photos ../../ads --share ../../../site/assets/service-saturday-share.jpg
+cp ../../../site/assets/service-saturday-share.jpg ../../ads/service-saturday/ynsg-service-saturday-en-share-1200x630.jpg
 ```
-Edit the `ADS` list in `make-ads.cjs` to change copy, swap photos or add a campaign.
+Edit the `ADS` list in `make-ads.cjs` to change copy, swap photos or add a campaign (`look: 'photo'` or `look: 'flyer'`). Keep it plain: real photos, short honest lines, no badges or effects.
