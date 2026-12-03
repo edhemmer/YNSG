@@ -94,5 +94,5 @@ test('field search clearly distinguishes jobs, appointments and independent deci
  assert.match(s,/matchingKinds\?' · '\+matchingKinds/);
  assert.match(s,/Invoice needed · Job/);
  assert.match(s,/Appointment · \{time\(c\.arrivalAt\)\}/);
- assert.match(s,/Decision needed/);
+ assert.match(s,/\[stageOf\(r\)\.pill,r\.original_submission\.street/);
 });

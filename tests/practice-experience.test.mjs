@@ -59,14 +59,13 @@ test('work recording through invoice issue and document uses the real connected 
   assert.equal(h.calls(),0);
  }finally{await h.close();}
 });
-test('scheduling and one-step agreed quote preparation work with sample data',async()=>{
+test('estimate comes first, then the approved work can be scheduled (sample data)',async()=>{
  const h=await mount();try{
-  await openSample('Sample — New request');assert.ok(node.querySelector('.schedule-review'),'Appointment review opens without another click');
-  await until(()=>document.querySelector('input[name="visitTime"]'),'Appointment manual time input loads');
-  const start=node.querySelector('input[name="visitTime"]');assert.ok(start);
-  await input('visitTime','10:00');await click('Schedule appointment');assert.match(node.textContent,/Work & estimate/);
+  await openSample('Sample — New request');assert.equal(node.querySelector('.schedule-review'),null,'Estimate first: no appointment review before approval');
+  assert.match(node.textContent,/Work & estimate/);assert.match(node.textContent,/Schedule this after the customer approves the estimate/);
   assert.doesNotMatch(node.textContent,/Google Calendar update queued/);
-  await click('Save agreed quote & prepare job');await until(()=>getBrowserPractice().snapshot().jobs.some(j=>j.status==='approved'||j.status==='scheduled'),'Agreed quote creates a job without another approval screen');assert.ok(getBrowserPractice().snapshot().jobs.some(j=>j.status==='approved'||j.status==='scheduled'));assert.equal(h.calls(),0);
+  await click('Save agreed quote & prepare job');await until(()=>getBrowserPractice().snapshot().jobs.some(j=>j.status==='approved'||j.status==='scheduled'),'Agreed quote creates a job without another approval screen');assert.ok(getBrowserPractice().snapshot().jobs.some(j=>j.status==='approved'||j.status==='scheduled'));
+  await until(()=>[...node.querySelectorAll('button')].some(b=>b.textContent==='Choose appointment'),'Approved work can now be scheduled');assert.equal(h.calls(),0);
  }finally{await h.close();}
 });
 test('customer screen shows editable sample contacts and hides unavailable external actions',async()=>{

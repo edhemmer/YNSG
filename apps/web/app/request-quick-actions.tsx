@@ -7,7 +7,7 @@ import {visitState,type InboxRequest} from '../lib/request-inbox';
 import RequestDetail from './request-detail';
 import Icon from './crm-icons';
 import {DeclineDecisionFields} from './decline-message-fields';
-export default function RequestQuickActions({request,organization,canManage,onReview,onChanged,timezone='America/Chicago',reviewLabel='Review'}:{request:InboxRequest;organization:string;canManage:boolean;onReview:()=>void;onChanged:()=>void;reviewLabel?:string;timezone?:string}) {
+export default function RequestQuickActions({request,organization,canManage,onReview,onChanged,timezone='America/Chicago',reviewLabel='Review',next}:{request:InboxRequest;organization:string;canManage:boolean;onReview:()=>void;onChanged:()=>void;reviewLabel?:string;timezone?:string;next?:{action:string;label?:string}}) {
  const [confirmOpen,setConfirmOpen]=useState(false);
  const [action,setAction]=useState<'decline'|null>(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const declineAttempt=useRef<{path:string;input:Record<string,unknown>}|null>(null);
@@ -18,6 +18,8 @@ export default function RequestQuickActions({request,organization,canManage,onRe
  const confirmed=request.appointments.some(v=>visitState(v)==='reserved');
  const manageable=canManage&&['submitted','reviewing','quoted'].includes(request.status);
  const decisionRequired=manageable&&(Boolean(proposal)||!confirmed);
+ // Estimate first: until the estimate is approved, the main action opens the estimate, not the calendar.
+ const estimateFirst=Boolean(next&&next.action!=='schedule');
  async function command(path:string,input:Record<string,unknown>) {
   const fingerprint=JSON.stringify(input);if(!keys.current.has(fingerprint))keys.current.set(fingerprint,crypto.randomUUID());
   const response=await sessionFetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({organizationId:organization,key:keys.current.get(fingerprint),...input})});
@@ -36,7 +38,7 @@ export default function RequestQuickActions({request,organization,canManage,onRe
  return <div className="request-quick-actions">
   {confirmOpen&&<RequestDetail organization={organization} requestId={request.id} timezone={timezone} canManage={canManage} initialPanel="schedule" onClose={()=>setConfirmOpen(false)} onChanged={onChanged} onWork={()=>{setConfirmOpen(false);onReview();}}/>}
   <div className="request-action-buttons" role="group" aria-label={'Actions for '+request.original_submission.name}>
-   {decisionRequired&&<><button type="button" disabled={pending||declineUnknown} onClick={()=>setConfirmOpen(true)}><Icon name="check"/>Confirm appointment</button><button type="button" className="danger-ghost" disabled={pending||declineUnknown} onClick={()=>{setError('');setMessage('');setAction('decline');}}><Icon name="close"/>Decline request</button></>}
+   {decisionRequired&&<>{estimateFirst?<button type="button" disabled={pending||declineUnknown} onClick={onReview}><Icon name="work"/>{next?.label||'Open estimate'}<span className="sr-only"> for {request.original_submission.name}</span></button>:<button type="button" disabled={pending||declineUnknown} onClick={()=>setConfirmOpen(true)}><Icon name="check"/>Confirm appointment</button>}<button type="button" className="danger-ghost" disabled={pending||declineUnknown} onClick={()=>{setError('');setMessage('');setAction('decline');}}><Icon name="close"/>Decline request</button></>}
    {!decisionRequired&&<button type="button" className="secondary" disabled={pending||declineUnknown} onClick={onReview}><Icon name="search"/>{reviewLabel}<span className="sr-only"> request for {request.original_submission.name}</span></button>}
   </div>
 

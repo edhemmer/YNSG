@@ -13,7 +13,7 @@ export function prepareAgentPlan(request:InboxRequest,quotes:LinkedQuote[],jobs:
  const next=ownerRequestNextStep(request,quotes,jobs,invoices);
  if(next.step===7)return [];
  if(next.action==='schedule')return [task({kind:'schedule',title:next.title,detail:next.detail})];
- if(next.step===3)return [task({kind:'quote',title:next.title,detail:next.detail})];
+ if(next.step===1||next.step===3)return [task({kind:'quote',title:next.title,detail:next.detail})];
  if(next.step===4)return [task({kind:'work',title:next.title,detail:next.detail})];
  if(next.step===5)return [task({kind:'invoice',title:next.title,detail:next.detail})];
  if(next.step===6)return [task({kind:'payment',title:next.title,detail:'Review the issued invoice and confirm only money actually received. Cash and Zelle are not automatically verified.'})];

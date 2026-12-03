@@ -9,6 +9,7 @@ import {useState,useRef,useEffect,useCallback,type ReactNode} from 'react';
 import {creditTotal} from '../lib/invoice-credit-contract';
 import {submissionAddress,requestTasks,requestTiming,visitState,type InboxRequest,type LinkedQuote,type LinkedJob,type LinkedInvoice} from '../lib/request-inbox';
 import {fieldWorkflow} from '../lib/field-workflow';
+import {isSnowRequest} from '../lib/service-workflow';
 import {prepareFieldBrief} from '../lib/field-preparation';
 import RequestDetail from './request-detail';
 import SchedulingReviewPanel from './scheduling-review-panel';
@@ -77,6 +78,10 @@ export default function ServiceWorkflow({organization,request,quotes,jobs,invoic
  }
  function openSchedule(){if(blocked||!canLeave())return;setScheduleOpen(true);}
  const working=task.kind==='working'||task.kind==='paused';
+ // Estimate first: the calendar opens only once the estimate is approved (or a visit already exists). Approved snow work is on call.
+ const accepted=quotes.some(q=>q.status==='accepted');
+ const snowOnCall=accepted&&!confirmedVisit&&isSnowRequest(request);
+ const scheduleReady=confirmedVisit||accepted;
  const agreedWork=(task.kind==='ready'||working)&&q?.status==='accepted'&&q.request_id===request.id?v:null;
 
  const paymentInvoices=invoices.filter(i=>i.total_cents-i.payments.reduce((sum,p)=>sum+p.cents,0)-creditTotal(i.credits)>0);
@@ -96,8 +101,8 @@ export default function ServiceWorkflow({organization,request,quotes,jobs,invoic
   context={<><section><h2>Appointment</h2><p>{timing.text}</p></section><section><h2>Requested work</h2><ul>{requestTasks(request.original_submission).map((item,index)=><li key={index}>{item.task||item.service}</li>)}</ul></section>{request.original_submission.description&&<section className="job-customer-message"><h2>From the customer</h2><p>{request.original_submission.description}</p></section>}{request.original_submission.leadSource&&<section><h2>Found you through</h2><p>{request.original_submission.leadSource}{request.original_submission.referredBy?` (referred by ${request.original_submission.referredBy})`:''}</p></section>}{v&&<section><h2>Agreed labor</h2><p className="job-context-amount">{money(v.labor_cents)}</p></section>}{totalOutstanding>0&&<section><h2>Outstanding</h2><p className="job-context-amount">{money(totalOutstanding)}</p></section>}</>}
   feedback={decision.unknown&&<div className="note" role="alert"><p>The last action needs confirmation. Check its saved result before making another change.</p><button type="button" disabled={decision.busy} onClick={()=>void decision.run()}>Check saved action</button></div>}>
   <section className="job-record-panel" id={'job-panel-'+request.id+'-plan'} role="tabpanel" aria-labelledby={'job-tab-'+request.id+'-plan'} hidden={panel!=='plan'}>
-   <div className="job-panel-heading"><div><h3>Plan the visit</h3><p>{requestTasks(request.original_submission).map(t=>t.task||t.service).join(' · ')}</p></div>{canManage&&!confirmedVisit&&task.kind!=='closed'&&<button type="button" className="text-action" disabled={blocked} onClick={()=>{if(canLeave())setDeclineOpen(true);}}>Decline request</button>}</div>
-   {scheduleOpen?<SchedulingReviewPanel key={proposal?.id||request.id} organization={organization} requestId={request.id} appointmentId={proposal?.id||null} initialExpanded initialStart={request.original_submission.preferredTime} onBusy={busyFor('schedule')} completed={()=>{setScheduleOpen(false);onChanged();}}/>:<section className="job-plan-appointment"><h4>{confirmedVisit?'Scheduled visit':'Appointment'}</h4><p>{timing.text}</p>{canManage&&<button type="button" className="secondary" disabled={blocked} onClick={openSchedule}>{proposal&&confirmedVisit?'Review requested time change':confirmedVisit?'Change appointment':'Choose appointment'}</button>}</section>}
+   <div className="job-panel-heading"><div><h3>Estimate &amp; schedule</h3><p>{requestTasks(request.original_submission).map(t=>t.task||t.service).join(' · ')}</p></div>{canManage&&!confirmedVisit&&task.kind!=='closed'&&<button type="button" className="text-action" disabled={blocked} onClick={()=>{if(canLeave())setDeclineOpen(true);}}>Decline request</button>}</div>
+   {scheduleOpen?<SchedulingReviewPanel key={proposal?.id||request.id} organization={organization} requestId={request.id} appointmentId={proposal?.id||null} initialExpanded initialStart={request.original_submission.preferredTime} onBusy={busyFor('schedule')} completed={()=>{setScheduleOpen(false);onChanged();}}/>:snowOnCall?<section className="job-plan-appointment"><h4>On call for snow</h4><p>Approved. No appointment needed: go when 2 inches or more falls, and mark each visit cleared in Snow watch on Today.</p></section>:!scheduleReady?<section className="job-plan-appointment"><h4>Appointment</h4><p>Schedule this after the customer approves the estimate.</p></section>:<section className="job-plan-appointment"><h4>{confirmedVisit?'Scheduled visit':'Appointment'}</h4><p>{timing.text}</p>{canManage&&<button type="button" className="secondary" disabled={blocked} onClick={openSchedule}>{proposal&&confirmedVisit?'Review requested time change':confirmedVisit?'Change appointment':'Choose appointment'}</button>}</section>}
    {proposal&&confirmedVisit&&<p className="note">A new time was requested. Original visit stays booked until you save the replacement.</p>}
   {(task.kind==='confirm'||task.kind==='agreement')&&<section className="workflow-section" id="field-customer-agreement" tabIndex={-1}><h3>Work &amp; estimate</h3>
    {canManage&&requestTasks(request.original_submission).map((task,i)=>{const review=hiddenConditionPreflight(task.service,task.task);return review&&<details key={i} className="note"><summary>Before quoting {task.task||task.service}: {review.title}</summary>{review.hold&&<p role="alert">Do not promise this work without verified licensing and service scope.</p>}<ul>{review.questions.map(q=><li key={q}>{q}</li>)}</ul></details>;})}
