@@ -504,7 +504,7 @@ export const MORE_GUIDES: Guide[] = [
     tricks: ['Pre-treat before a storm when you can — the snow lets go easier.'],
     tools: ['Shovel / snow blower', 'Spreader', 'Ice chopper'],
     parts: ['Ice melt suited to the temperature', 'Sand'],
-    stop: 'Commercial plowing and roof snow removal are outside YNSG\'s scope.',
+    stop: 'Commercial plowing and roof snow clearing are outside YNSG\'s scope.',
     source: {name: 'K-State Research and Extension: Choosing the best ice melt', url: 'https://www.k-state.edu/news/wild-west-district/articles/2025/01/choosing-the-best-ice-melt-product.html'}},
   {id: 'winterize-outside', title: 'Winterize outdoor faucets and hoses', category: 'seasonal', level: 'Easy', time: '20–40 min', scope: 'ok',
     keywords: ['winterize', 'winter prep', 'outdoor faucet winter', 'hose', 'freeze', 'frozen pipe', 'fall prep'],

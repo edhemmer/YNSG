@@ -28,7 +28,7 @@ export const estimateSendInput=z.object({organization:z.uuid(),key:z.string().mi
 
 // Friendlier estimate names for catalog services; anything else is title-cased as entered.
 const friendly:Record<string,string>={
- 'snow clearing':'Snow Removal','snow removal':'Snow Removal',
+ 'snow clearing':'Snow Clearing','snow removal':'Snow Clearing',
  'cleanout & removal':'Junk Removal','junk removal & cleanouts':'Junk Removal',
  'help around the home':'Home Repair','lawn care':'Lawn Care','yard & garden':'Yard & Garden',
  'concrete pressure washing':'Concrete Washing','accessibility help':'Accessibility Help',
@@ -36,7 +36,7 @@ const friendly:Record<string,string>={
 const titleCase=(s:string)=>s.trim().replace(/\s+/g,' ').split(' ').map(w=>w&&(w==='&'?w:w[0]!.toUpperCase()+w.slice(1))).join(' ');
 export function serviceLabel(name:string){const key=name.trim().toLowerCase();return friendly[key]??titleCase(name);}
 
-/** One service: "Snow Removal Estimate". Two or more: "Multi-Service Estimate" (services listed beneath it). */
+/** One service: "Snow Clearing Estimate". Two or more: "Multi-Service Estimate" (services listed beneath it). */
 export function estimateTitle(services:string[]){
  const unique=uniqueServices(services);
  if(unique.length===1)return `${unique[0]} Estimate`.slice(0,120);

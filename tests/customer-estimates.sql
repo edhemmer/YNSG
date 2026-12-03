@@ -10,7 +10,7 @@ insert into public.quote_versions(organization_id,quote_id,version,scope,labor_c
 set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
 select public.configure_mail_delivery('20000000-0000-4000-8000-000000000001',true,1,'90000000-0000-4000-8000-000000000001',2,'estimate-mail-enable-0001');
-do $$declare doc jsonb:='{"title":"Snow Removal Estimate","services":["Snow Removal"],"lines":[{"description":"Driveway and walks, per visit","cents":7000}],"conditions":"Service starts at 2 inches.","paymentTerms":"Zelle or cash.","validDays":30}';r jsonb;r2 jsonb;begin
+do $$declare doc jsonb:='{"title":"Snow Clearing Estimate","services":["Snow Clearing"],"lines":[{"description":"Driveway and walks, per visit","cents":7000}],"conditions":"Service starts at 2 inches.","paymentTerms":"Zelle or cash.","validDays":30}';r jsonb;r2 jsonb;begin
  begin perform public.send_estimate('20000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000001',1,jsonb_set(doc,'{lines,0,cents}','6000'),'estimate-send-key-bad-1');raise exception 'TEST FAILED mismatched total';exception when raise_exception then if sqlerrm<>'ESTIMATE_TOTAL_MISMATCH' then raise;end if;end;
  begin perform public.send_estimate('20000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000001',1,jsonb_set(doc,'{title}','"<b>x</b>"'),'estimate-send-key-bad-2');raise exception 'TEST FAILED markup title';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
  begin perform public.send_estimate('20000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000001',2,doc,'estimate-send-key-bad-3');raise exception 'TEST FAILED stale version';exception when raise_exception then if sqlerrm<>'STALE_REVISION' then raise;end if;end;
@@ -45,7 +45,7 @@ do $$declare c record;issued jsonb;ctx jsonb;a jsonb;b jsonb;h text:=encode(sha2
  perform pg_temp.assert_true(issued->>'recipient'='snow@example.invalid' and (issued->>'expiresAt')::timestamptz>now()+interval '29 days','link goes to the estimate recipient for the valid days');
  perform pg_temp.assert_true(public.issue_estimate_link('20000000-0000-4000-8000-000000000001',c.id,c.lease_token,h)->>'version'='1','retry under the same lease reuses the link');
  ctx:=public.estimate_link_context(h);
- perform pg_temp.assert_true(ctx->>'status'='open' and ctx->>'title'='Snow Removal Estimate' and ctx->>'name'='Synthetic Snow' and (ctx->>'totalCents')::int=7000,'customer sees the open branded estimate');
+ perform pg_temp.assert_true(ctx->>'status'='open' and ctx->>'title'='Snow Clearing Estimate' and ctx->>'name'='Synthetic Snow' and (ctx->>'totalCents')::int=7000,'customer sees the open branded estimate');
  begin perform public.estimate_link_context(encode(sha256(convert_to('wrong','UTF8')),'hex'));raise exception 'TEST FAILED unknown link';exception when raise_exception then if sqlerrm<>'LINK_UNAVAILABLE' then raise;end if;end;
  begin perform public.approve_estimate_link(h,'x','estimate-approve-key-001');raise exception 'TEST FAILED short name';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;
  a:=public.approve_estimate_link(h,'Synthetic Snow','estimate-approve-key-001');
@@ -62,6 +62,6 @@ select pg_temp.assert_true((select count(*)=1 from public.outbox where kind='quo
 do $$begin begin insert into public.approvals(organization_id,quote_id,version,actor_id,evidence,method) values('20000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000001',1,null,'missing actor for staff','recorded_by_staff');raise exception 'TEST FAILED actorless staff approval';exception when check_violation or unique_violation then null;end;end$$;
 set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
-do $$begin begin perform public.send_estimate('20000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000001',1,'{"title":"Snow Removal Estimate","services":["Snow Removal"],"lines":[{"description":"Driveway","cents":7000}],"conditions":"","paymentTerms":"","validDays":30}','estimate-after-approval-1');raise exception 'TEST FAILED send after approval';exception when raise_exception then if sqlerrm<>'TRANSITION' then raise;end if;end;end$$;
+do $$begin begin perform public.send_estimate('20000000-0000-4000-8000-000000000001','74000000-0000-4000-8000-000000000001',1,'{"title":"Snow Clearing Estimate","services":["Snow Clearing"],"lines":[{"description":"Driveway","cents":7000}],"conditions":"","paymentTerms":"","validDays":30}','estimate-after-approval-1');raise exception 'TEST FAILED send after approval';exception when raise_exception then if sqlerrm<>'TRANSITION' then raise;end if;end;end$$;
 reset role;
 rollback;

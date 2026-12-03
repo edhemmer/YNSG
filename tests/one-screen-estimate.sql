@@ -8,7 +8,7 @@ select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-
 select public.configure_mail_delivery('20000000-0000-4000-8000-000000000001',true,1,'90000000-0000-4000-8000-000000000001',2,'one-screen-mail-enable-01');
 create temporary table one_screen(k text,r jsonb) on commit drop;
 do $$declare svc uuid:=(select id from public.catalog_services where organization_id='20000000-0000-4000-8000-000000000001' limit 1);
- doc jsonb:='{"title":"Snow Removal Estimate","services":["Snow Removal"],"lines":[{"description":"Driveway and walks, per visit","cents":7000}],"conditions":"• Starts at 2 inches.","paymentTerms":"Zelle or cash.","validDays":30}';
+ doc jsonb:='{"title":"Snow Clearing Estimate","services":["Snow Clearing"],"lines":[{"description":"Driveway and walks, per visit","cents":7000}],"conditions":"• Starts at 2 inches.","paymentTerms":"Zelle or cash.","validDays":30}';
  client jsonb:='{"name":"Snowy Neighbor","phone":"815-555-0100","email":"Snowy@Example.invalid","street":"1 Test St","city":"DeKalb","state":"IL","postalCode":"60115"}';a jsonb;b jsonb;
 begin
  begin perform public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('client',client-'phone'-'email','serviceId',svc,'minutes',30,'document',doc,'send',true),'one-screen-key-bad-0001');raise exception 'TEST FAILED no contact';exception when raise_exception then if sqlerrm<>'VALIDATION' then raise;end if;end;

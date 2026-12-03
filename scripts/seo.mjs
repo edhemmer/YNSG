@@ -22,7 +22,7 @@ const titles={
  'accessibility-home-safety-dekalb-il':'Grab Bars & Accessibility Help | DeKalb, IL',
  'lawn-mowing-dekalb-il':'Lawn Mowing in DeKalb, IL',
  'leaf-cleanup-dekalb-il':'Leaf Management in DeKalb, IL',
- 'snow-removal-dekalb-il':'Residential Snow Removal in DeKalb, IL',
+ 'snow-removal-dekalb-il':'Residential Snow Clearing in DeKalb, IL',
  'realtors-property-managers':'Listing Prep & Rental Turnovers | DeKalb, IL',
  'business-community-partners':'Commercial Handyman for Landlords & Churches | DeKalb IL',
  'mulch-delivery-spreading-dekalb-il':'Mulch Pickup, Delivery & Spreading in DeKalb, IL',
@@ -39,7 +39,7 @@ export const localServicePages={
  'accessibility-home-safety-dekalb-il':{name:'Accessibility help',description:'Grab bar installation, manual wheelchair and walker adjustments, lever door handles, lowered closet rods and shelves, bathroom safety setup and clear, well-lit paths. Practical home help, not a medical assessment.'},
  'lawn-mowing-dekalb-il':{name:'Residential lawn mowing',description:'One-time or recurring residential mowing, trimming, edging and blowing clippings off finished surfaces.'},
  'leaf-cleanup-dekalb-il':{name:'Leaf management',description:'Seasonal leaf management for residential yards and outdoor areas. The approach, timing and cost are reviewed with the customer.'},
- 'snow-removal-dekalb-il':{name:'Residential snow removal',description:'Driveway, sidewalk and entry snow clearing with hand shovels or a walk-behind snow blower. No salt, deicer or commercial plowing.'},
+ 'snow-removal-dekalb-il':{name:'Residential snow clearing',alternateName:'Residential snow removal',description:'Driveway, sidewalk and entry snow clearing with hand shovels or a walk-behind snow blower. No salt, deicer or commercial plowing.'},
  'mulch-delivery-spreading-dekalb-il':{name:'Mulch pickup, delivery and spreading',description:'Arranged bulk or bagged mulch pickup, delivery and spreading, or spreading material already at home. Customers prepay the supplier for arranged pickup.'},
  'mulch-yard-cleanup-dekalb-il':{name:'Mulch spreading and garden-bed cleanup',description:'Mulch spreading, weed pulling and small garden-bed jobs. Customers prepay the supplier for arranged mulch pickup.'},
  'concrete-pressure-washing-dekalb-il':{name:'Concrete pressure washing',description:'Ground-level residential concrete driveway, walkway and patio washing with customer-supplied accessible outdoor water.'},
@@ -68,7 +68,7 @@ export function seo(slug,title,description,media=null,howTo=null){
  if(service){
   const serviceId=url+'#service';
   graph.find(node=>node['@id']===pageId).mainEntity={'@id':serviceId};
-  graph.push({'@type':'Service','@id':serviceId,url,name:service.name,description:service.description,serviceType:service.name,...(media?{image:{'@id':url+'#service-image'}}:{}),provider:{'@id':organization['@id']},areaServed,mainEntityOfPage:{'@id':pageId}});
+  graph.push({'@type':'Service','@id':serviceId,url,name:service.name,description:service.description,serviceType:service.name,...(service.alternateName?{alternateName:service.alternateName}:{}),...(media?{image:{'@id':url+'#service-image'}}:{}),provider:{'@id':organization['@id']},areaServed,mainEntityOfPage:{'@id':pageId}});
  }
  if(howTo){const howId=url+'#howto';graph.find(node=>node['@id']===pageId).mainEntity={'@id':howId};graph.push({'@type':'HowTo','@id':howId,name:howTo.title,description:howTo.description,totalTime:howTo.isoTime||undefined,tool:howTo.tools.map(name=>({'@type':'HowToTool',name})),supply:howTo.parts.map(name=>({'@type':'HowToSupply',name})),step:howTo.steps.map((s,i)=>({'@type':'HowToStep',position:i+1,name:s.title,text:s.detail,url:url+'#step-'+(i+1)})),author:{'@id':organization['@id']},mainEntityOfPage:{'@id':pageId}});}
  if(slug==='careers'){const listId=url+'#opportunities';graph.find(node=>node['@id']===pageId).mainEntity={'@id':listId};graph.push({'@type':'ItemList','@id':listId,name:'Home and yard field-support opportunities',itemListElement:[['careers/small-home-jobs','Small home jobs · field support'],['careers/yard-work','Home & yard · field support']].map(([path,name],index)=>({'@type':'ListItem',position:index+1,name,url:canonicalUrl(path)}))});}
