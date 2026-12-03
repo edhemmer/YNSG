@@ -1,5 +1,5 @@
 import {creditTotal} from './invoice-credit-contract.ts';
-import {visitState,type InboxRequest,type LinkedQuote,type LinkedJob,type LinkedInvoice} from './request-inbox.ts';
+import {visitState,requestTasks,type InboxRequest,type LinkedQuote,type LinkedJob,type LinkedInvoice} from './request-inbox.ts';
 
 export function serviceNextStep(request:InboxRequest,quotes:LinkedQuote[],jobs:LinkedJob[],invoices:LinkedInvoice[]){
  const balance=invoices.reduce((sum,i)=>sum+Math.max(0,i.total_cents-creditTotal(i.credits)-i.payments.reduce((n,p)=>n+p.cents,0)),0);
@@ -36,11 +36,24 @@ export function invoiceDraftFingerprint(lines:Record<string,unknown>[]){
  return JSON.stringify(lines.map(line=>Object.fromEntries(Object.entries({...line,description:typeof line.description==='string'?line.description.trim():line.description}).sort(([a],[b])=>a.localeCompare(b)))));
 }
 
-/** Owner-facing next action stays appointment-first, including retained history. */
-export function ownerRequestNextStep(request:InboxRequest,quotes:LinkedQuote[],jobs:LinkedJob[],invoices:LinkedInvoice[]){
+/** Snow clearing has no appointment: an approved snow estimate puts the client on call. */
+export function isSnowRequest(request:InboxRequest){return request.original_submission?requestTasks(request.original_submission).some(t=>/snow/i.test(t.service+' '+(t.task||''))):false;}
+
+export type OwnerNextStep=ReturnType<typeof serviceNextStep>&{label?:string};
+/** Owner-facing next action is estimate-first: price and send the estimate, wait for approval,
+ * then schedule it (or put snow clients on call). An appointment is never the first step. */
+export function ownerRequestNextStep(request:InboxRequest,quotes:LinkedQuote[],jobs:LinkedJob[],invoices:LinkedInvoice[]):OwnerNextStep{
  const saved=serviceNextStep(request,quotes,jobs,invoices);
- // An already-started or completed job must never regress to appointment confirmation.
+ // An already-started or completed job must never regress to an earlier step.
  if(saved.step===0||saved.step>=5||jobs.some(j=>['working','paused'].includes(j.status)))return saved;
- if(!['declined','canceled'].includes(request.status)&&!request.appointments.some(a=>visitState(a)==='reserved'))return {step:2,title:'Confirm appointment',detail:'Review the requested time or choose another available time. You can also decline this request.',action:'schedule'};
- return serviceNextStep(request,quotes,jobs,invoices);
+ const reserved=request.appointments.some(a=>visitState(a)==='reserved');
+ const accepted=quotes.some(q=>q.status==='accepted');
+ if(!accepted){
+  // A booked visit or an existing job keeps its saved checks (agreement review, quote preparation).
+  if(reserved||jobs.some(j=>j.status!=='canceled'))return saved;
+  if(quotes.some(q=>q.status==='sent'))return {step:3,title:'Waiting on estimate approval',detail:'The estimate is with the customer. You’ll get an email when they approve it. Schedule the work after that, or record their approval here if they said yes by phone.',action:'work',label:'View estimate'};
+  return {step:1,title:'Send the estimate',detail:'Price the work and send the estimate. Scheduling comes after the customer approves it.',action:'work',label:'Create estimate'};
+ }
+ if(isSnowRequest(request)&&!reserved)return {step:4,title:'On call for snow',detail:'Approved. No appointment needed: go when 2 inches or more falls, and mark each visit cleared in Snow watch on Today.',action:'work',label:'Open snow job'};
+ return saved.action==='schedule'?{...saved,label:'Schedule it'}:saved;
 }

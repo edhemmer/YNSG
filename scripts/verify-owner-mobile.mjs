@@ -54,7 +54,9 @@ try{
    const {page,writes}=await mount(state,width,theme,'detail',engine);
    await layout(page,`${engine} ${width} ${theme} ${state}`);
    if(['new','proposal'].includes(state)){
-    assert.equal(await page.getByRole('button',{name:'Confirm appointment',exact:true}).count(),1);
+    // Estimate first: a new request offers the estimate; only approved work (proposal fixture) offers the calendar.
+    assert.equal(await page.getByRole('button',{name:'Confirm appointment',exact:true}).count(),state==='new'?0:1);
+    assert.equal(await page.getByRole('button',{name:'Create estimate',exact:true}).count(),state==='new'?1:0);
     assert.equal(await page.getByRole('button',{name:'Decline request',exact:true}).count(),1);
     assert.equal(await page.locator('.scheduled-invoice,.linked-records,.workflow-strip').count(),0);
     assert.equal(await page.getByRole('button',{name:/invoice|timer|close out|complete visit/i}).count(),0);
@@ -63,9 +65,12 @@ try{
    if(width===390&&theme==='light'&&['new','confirmed','completed'].includes(state))await page.screenshot({path:output+'/'+engine+'-'+state+'.png',fullPage:true});
    await page.close();
   }
-  // Inbox confirmation opens scheduling directly, without a preliminary status write.
+  // Inbox: a new request leads with the estimate; approved work opens scheduling directly, without a status write.
   {
-   const {page,writes}=await mount('new',390,'light','quick');await page.getByRole('button',{name:'Confirm appointment',exact:true}).click();await page.locator('input[name="visitTime"]').waitFor();assert.equal(writes.length,0);await layout(page,engine+' inbox direct scheduling');await page.close();
+   const {page,writes}=await mount('new',390,'light','quick');assert.equal(await page.getByRole('button',{name:'Confirm appointment',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:/Create estimate/}).count(),1);assert.equal(writes.length,0);await page.close();
+  }
+  {
+   const {page,writes}=await mount('approved',390,'light','quick');await page.getByRole('button',{name:'Confirm appointment',exact:true}).click();await page.locator('input[name="visitTime"]').waitFor();assert.equal(writes.length,0);await layout(page,engine+' inbox direct scheduling');await page.close();
   }
   // Jobs entry obeys the same saved milestones and has a direct decline route.
   for(const width of [320,390,768])for(const state of ['new','retained','confirmed','working','completed','issued','paid','canceled']){
@@ -92,11 +97,15 @@ try{
   }
   // Opening confirmation does not write status; alternate-time flow is deliberate.
   {
-   const {page,writes,controls,fixture}=await mount('new');await page.getByRole('button',{name:'Confirm appointment',exact:true}).click();await page.locator('input[name="visitTime"]').waitFor();assert.equal(writes.length,0);await layout(page,engine+' scheduling');
+   const {page,writes,controls,fixture}=await mount('approved');await page.getByRole('button',{name:'Confirm appointment',exact:true}).click();await page.locator('input[name="visitTime"]').waitFor();assert.equal(writes.length,0);await layout(page,engine+' scheduling');
    
    await page.locator('input[name="visitTime"]').fill('10:00');
    controls.post=(route,req,url)=>{assert.equal(url.pathname,'/api/scheduling-review');fixture.data.requests[0].appointments=ownerFixture('confirmed').data.requests[0].appointments;return route.fulfill({json:{ok:true,result:{id:visitId,status:'reserved',revision:3},delivery:null}});};
-   await page.getByRole('button',{name:'Schedule appointment',exact:true}).click();await page.getByRole('button',{name:'Prepare work & price',exact:true}).waitFor();assert.equal(writes.length,1);assert.equal(JSON.parse(writes[0].body).confirmImmediately,true);assert.equal(await page.getByLabel('Service radius advisory').count(),0);await page.getByRole('button',{name:'Prepare work & price',exact:true}).click();await page.getByRole('button',{name:'Save agreed quote & prepare job',exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'Review work & customer approval',exact:true}).count(),0);await page.locator('#field-customer-agreement').waitFor();assert.equal(writes.length,1);await page.close();
+   await page.getByRole('button',{name:'Schedule appointment',exact:true}).click();await page.waitForTimeout(300);assert.equal(writes.length,1);assert.equal(JSON.parse(writes[0].body).confirmImmediately,true);assert.equal(await page.getByLabel('Service radius advisory').count(),0);await page.close();
+  }
+  // A new request opens the estimate (work & price), not the calendar.
+  {
+   const {page,writes}=await mount('new');await page.getByRole('button',{name:'Create estimate',exact:true}).click();await page.locator('#field-customer-agreement').waitFor();assert.equal(await page.locator('input[name="visitTime"]').count(),0);assert.equal(writes.length,0);await layout(page,engine+' estimate first');await page.close();
   }
   {
    const {page,writes}=await mount('proposal');await page.getByRole('button',{name:'Choose another time',exact:true}).click();await page.locator('.decline-fields select').last().selectOption('time');assert.equal(writes.length,0);await layout(page,engine+' alternate-time approval');await page.close();

@@ -6,7 +6,9 @@ export function fieldWorkflow(request:InboxRequest,quotes:LinkedQuote[],jobs:Lin
  const pending=jobs.filter(j=>j.status!=='canceled'&&!invoices.some(i=>i.job_id===j.id));
  if(next.step===0)return {kind:'closed' as const,label:'Request closed',next,job:null};
  if(next.action==='schedule')return {kind:'confirm' as const,label:'Confirm appointment',next,job:null};
- if(next.step<=3)return {kind:'agreement' as const,label:'Agree on work & price',next,job:null};
+ if(next.step<=3)return {kind:'agreement' as const,label:next.label?next.title:'Agree on work & price',next,job:null};
+ // Approved snow work is on call with no appointment; Snow watch on Today records each clearing.
+ if(next.title==='On call for snow')return {kind:'review' as const,label:'On call for snow',next,job:null};
  if(next.step===5){const completed=pending.find(j=>j.status==='completed')||null;return completed?{kind:'invoice' as const,label:'Review & issue invoice',next,job:completed}:{kind:'review' as const,label:'Review saved job details',next,job:null};}
  if(next.step===6)return invoices.length?{kind:'payment' as const,label:'Review payments',next,job:null}:{kind:'review' as const,label:'Review saved job details',next,job:null};
  if(next.step===7)return invoices.length?{kind:'settled' as const,label:'Closed out',next,job:null}:{kind:'review' as const,label:'Review saved job details',next,job:null};
