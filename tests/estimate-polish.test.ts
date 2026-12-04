@@ -22,7 +22,7 @@ test('city and state are tidied for the customer estimate',()=>{
 
 test('snow conditions keep every term in shorter wording',()=>{
  const c=defaultConditions(['Snow clearing'],false);
- for(const term of ['2 inches','per visit','5 inches','50%','tell you first','Salt and ice melt are not included','arrival times vary','mark driveway edges'])assert.ok(c.includes(term),term);
+ for(const term of ['2 inches','per visit','5 inches','drifted or packed','talk with you about the price','Salt and ice melt are not included','arrival times vary','mark driveway edges'])assert.ok(c.includes(term),term);
 });
 
 test('snow estimates are good for the season, others for 30 days',()=>{

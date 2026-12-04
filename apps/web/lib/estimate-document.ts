@@ -59,7 +59,7 @@ const general=[
 const byService:{match:RegExp;lines:string[]}[]=[
  {match:/snow/i,lines:[
   'We come out when 2 inches or more falls. The price above is per visit and covers up to 5 inches.',
-  'Deeper, drifted or packed snow may add up to 50% to that visit. We will tell you first.',
+  'If the snow is deeper than 5 inches, drifted or packed, we will talk with you about the price before we start.',
   'Shovel or walk-behind snow blower. Salt and ice melt are not included.',
   'We clear in route order after the snow stops, so arrival times vary during a storm.',
   'Please move cars, hoses and other items out of the way, and mark driveway edges if you can.',
