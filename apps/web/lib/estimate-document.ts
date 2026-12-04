@@ -53,17 +53,17 @@ export function uniqueServices(services:string[]){
 }
 
 const general=[
- 'Priced from what we discussed and saw. If anything is different on site, we will talk with you before doing extra work.',
+ 'Pricing is based on what we discussed and saw. If anything is different on site, we will talk with you before doing extra work.',
  'Materials and supplies are not included unless listed above.',
 ];
 const byService:{match:RegExp;lines:string[]}[]=[
  {match:/snow/i,lines:[
-  'We come out when 2 inches or more falls. The price above is per visit and covers up to 5 inches.',
+  'Service begins once 2 inches or more of snow has fallen. The price is per visit and covers up to 5 inches.',
   'If the snow is deeper than 5 inches, drifted or packed, we will talk with you about the price before we start.',
-  'Shovel or walk-behind snow blower. Salt and ice melt are not included.',
-  'We clear in route order after the snow stops, so arrival times vary during a storm.',
-  'Please move cars, hoses and other items out of the way, and mark driveway edges if you can.',
-  'This estimate covers the whole snow season, through April 30.',
+  'Clearing is done by shovel or walk-behind snow blower. Salt and ice melt are not included.',
+  'Visits run in route order after the snow stops, so arrival times vary during a storm.',
+  'Please keep cars, hoses and other items out of the way, and mark driveway edges if you can.',
+  'This estimate covers the full snow season, through April 30.',
  ]},
  {match:/mulch/i,lines:['Mulch amounts are estimated from the beds we reviewed. If more is needed, we will confirm the added cost with you before using it.']},
  {match:/lawn|mow/i,lines:['Mowing includes mowing, trimming, edging and blowing clippings off walks and drives.','Visits may move a day for rain or wet ground.']},
