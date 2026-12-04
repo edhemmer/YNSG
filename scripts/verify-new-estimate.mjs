@@ -27,6 +27,9 @@ try{
   assert.match(await price.inputValue(),/^\d+\.\d{2}$/);checks++;
   const size=await price.evaluate(e=>parseFloat(getComputedStyle(e).fontSize));assert.ok(size>=16,'price font under 16px makes iPhone zoom: '+size);checks++;
   const box=await price.boundingBox();const hit=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('.ne-line-price input')!==null,{x:box.x+box.width/2,y:box.y+box.height/2});assert.ok(hit,'price box is covered');checks++;
+  const before=await price.inputValue();
+  await price.tap();assert.equal(await price.inputValue(),'');assert.equal(await price.getAttribute('placeholder'),before);checks++;
+  await price.blur();assert.equal(await price.inputValue(),before,'leaving it empty keeps the old price');checks++;
   await price.tap();await page.keyboard.type('125');assert.equal(await price.inputValue(),'125');checks++;
   await price.blur();assert.equal(await price.inputValue(),'125.00');checks++;
   assert.ok(await page.getByRole('button',{name:/Send estimate · \$125\.00/}).isVisible());checks++;

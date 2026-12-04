@@ -30,6 +30,8 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
  const [query,setQuery]=useState(''),[clients,setClients]=useState<Client[]>([]),[searching,setSearching]=useState(false);
  const [picked,setPicked]=useState<Client|null>(fr?.customerId?{id:fr.customerId,name:fr.name,phone:fr.phone||null,email:fr.email||null,street:fr.street||null,city:fr.city||null,state:fr.state||null,postalCode:fr.postalCode||null}:null),[form,setForm]=useState(fr&&!fr.customerId?{name:fr.name,phone:fr.phone,email:fr.email,street:fr.street,city:fr.city,state:fr.state||'IL',postalCode:fr.postalCode}:blankClient);
  const [lines,setLines]=useState<Line[]>(()=>fr?linesFromRequest(fr.services):[]),[picker,setPicker]=useState(false),[menuQuery,setMenuQuery]=useState(''),[community,setCommunity]=useState(false);
+ // Tapping a price clears it for typing (the old amount shows faintly); leaving it empty puts the old amount back.
+ const [editing,setEditing]=useState<{key:string;prior:string}|null>(null);
  const [termsOpen,setTermsOpen]=useState(false),[title,setTitle]=useState<string|null>(null),[conditions,setConditions]=useState<string|null>(null),[payment,setPayment]=useState(defaultPaymentTerms),[days,setDays]=useState(defaultValidDays);
  const [catalog,setCatalog]=useState<{id:string;name:string}[]>([]);
  const [problems,setProblems]=useState<Record<string,string>>({}),[error,setError]=useState(''),[busy,setBusy]=useState<null|'save'|'send'>(null),[done,setDone]=useState<Done|null>(null);
@@ -146,9 +148,9 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
     </section>
 
     <section className="ne-card" aria-labelledby="ne-services"><h3 id="ne-services">Services</h3>
-     {lines.length>0&&<ul className="ne-lines">{lines.map((l,i)=><li key={l.key} className={problems['line-'+l.key]?'is-bad':undefined}>
+     {lines.length>0&&<ul className="ne-lines">{lines.map(l=><li key={l.key} className={problems['line-'+l.key]?'is-bad':undefined}>
       <label className="ne-line-desc"><span className="sr-only">Description</span><input value={l.description} maxLength={200} placeholder="What you’ll do" onChange={e=>update(l.key,{description:e.target.value})}/></label>
-      <label className="ne-line-price"><span className="sr-only">Price</span><span aria-hidden="true">$</span><input type="text" value={l.price} inputMode="decimal" autoComplete="off" enterKeyHint="done" placeholder="0.00" onFocus={e=>{const el=e.currentTarget;requestAnimationFrame(()=>{try{el.setSelectionRange(0,el.value.length);}catch{}});}} onChange={e=>update(l.key,{price:e.target.value})} onBlur={()=>{const c=priced[i];if(c!==null&&c!==undefined)update(l.key,{price:dollars(c)});}}/></label>
+      <label className="ne-line-price"><span className="sr-only">Price</span><span aria-hidden="true">$</span><input type="text" value={l.price} inputMode="decimal" autoComplete="off" enterKeyHint="done" placeholder={editing?.key===l.key&&editing.prior?editing.prior:'0.00'} onFocus={()=>{setEditing({key:l.key,prior:l.price});update(l.key,{price:''});}} onChange={e=>update(l.key,{price:e.target.value})} onBlur={()=>{const prior=editing?.key===l.key?editing.prior:'';setEditing(null);const c=toCents(l.price);if(!l.price.trim()&&prior)update(l.key,{price:prior});else if(c!==null)update(l.key,{price:dollars(c)});}}/></label>
       <button type="button" className="ne-remove" aria-label={'Remove '+(l.description||'item')} onClick={()=>setLines(ls=>ls.filter(x=>x.key!==l.key))}>×</button>
       {l.service&&<small>{serviceLabel(l.service)}{l.method==='hourly'?' · billed on actual time':''}</small>}
       {problems['line-'+l.key]&&<em>{problems['line-'+l.key]}</em>}
