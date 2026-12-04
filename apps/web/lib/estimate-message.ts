@@ -25,17 +25,24 @@ export function estimateMessage(d:EstimateEmailInput){
  const multi=d.services.length>1;
  const until=new Date(d.validUntil).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
  const priced=d.lines.every(l=>l.cents!==null);
- const row=(label:string,value:string,strong=false)=>`<tr><td style="padding:10px 0;border-bottom:1px solid #d6dfd7;${strong?'font-weight:bold;font-size:18px;':''}">${emailEscape(label)}</td><td style="padding:10px 0 10px 12px;text-align:right;border-bottom:1px solid #d6dfd7;white-space:nowrap;${strong?'font-weight:bold;font-size:18px;':''}">${emailEscape(value)}</td></tr>`;
- const header=`<div style="margin:0 0 22px;padding:20px 18px;background:#10283c;border-radius:14px;text-align:center;color:#ffffff"><p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#edd9a3;font-weight:bold">Estimate ${emailEscape(d.number)}</p><p style="margin:0;font-size:26px;line-height:1.25;font-weight:bold;color:#ffffff">${emailEscape(d.title)}</p>${multi?`<p style="margin:8px 0 0;font-size:14px;line-height:1.5;color:#c9d4dc">${emailEscape(d.services.join(' · '))}</p>`:''}</div>`;
- const forWho=`<p style="margin:0 0 18px;font-size:15px;color:#52636c">Prepared for <strong style="color:#10283c">${emailEscape(d.name)}</strong>${d.address?`<br>${emailEscape(d.address)}`:''}<br>Valid through ${emailEscape(until)}</p>`;
- const table=`<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 8px">${d.lines.map(l=>priced?row(l.description,money(l.cents!)):`<tr><td colspan="2" style="padding:10px 0;border-bottom:1px solid #d6dfd7">${emailEscape(l.description)}</td></tr>`).join('')}${row('Estimate total',money(d.totalCents),true)}</table>`;
+ const perVisit=d.lines.length>0&&d.lines.every(l=>/per visit/i.test(l.description));
+ const ink='#10283c',muted='#5a6b75',rule='#e6e1d4';
+ const label=(t:string,color=muted)=>`<p class="mail-label" style="margin:0 0 6px;font-size:13px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:${color}">${emailEscape(t)}</p>`;
+ // Header: what it is and what it costs, readable at a glance.
+ const header=`<div style="margin:0 0 24px;padding:24px 20px;background:${ink};border-radius:14px;text-align:center;color:#ffffff"><p style="margin:0 0 8px;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:#edd9a3;font-weight:bold">${emailEscape(d.title)}</p><p style="margin:0;font-size:40px;line-height:1.1;font-weight:bold;color:#ffffff">${emailEscape(money(d.totalCents))}</p>${perVisit?`<p style="margin:6px 0 0;font-size:17px;color:#ffffff">per visit</p>`:''}${multi?`<p style="margin:10px 0 0;font-size:16px;line-height:1.5;color:#dbe3e9">${emailEscape(d.services.join(' · '))}</p>`:''}<p style="margin:10px 0 0;font-size:14px;color:#c9d4dc">Estimate ${emailEscape(d.number)}</p></div>`;
+ const facts=`<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 26px"><tr><td style="padding:0 0 14px;border-bottom:1px solid ${rule}">${label('Prepared for')}<p style="margin:0;font-size:17px;line-height:1.45;font-weight:bold">${emailEscape(d.name)}</p>${d.address?`<p style="margin:2px 0 0;font-size:16px;line-height:1.45">${emailEscape(d.address)}</p>`:''}</td></tr><tr><td style="padding:14px 0 0">${label('Good through')}<p style="margin:0;font-size:17px;font-weight:bold">${emailEscape(until)}</p></td></tr></table>`;
+ const lineRow=(desc:string,value:string)=>`<tr><td style="padding:14px 0;border-bottom:1px solid ${rule};font-size:17px;line-height:1.45">${emailEscape(desc)}</td><td style="padding:14px 0 14px 12px;border-bottom:1px solid ${rule};text-align:right;white-space:nowrap;font-size:17px">${emailEscape(value)}</td></tr>`;
+ const table=`${label('The work')}<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 4px;border-top:2px solid ${ink}">${d.lines.map(l=>lineRow(l.description,priced?money(l.cents!):'')).join('')}<tr><td style="padding:16px 0 0;font-size:19px;font-weight:bold">Total</td><td style="padding:16px 0 0 12px;text-align:right;font-size:19px;font-weight:bold;white-space:nowrap">${emailEscape(money(d.totalCents))}</td></tr></table>`;
+ // Conditions as real, spaced bullets instead of one block of text.
+ const items=d.conditions.split(/\n+/).map(l=>l.replace(/^\s*[•\-*]\s*/,'').trim()).filter(Boolean);
+ const list=(title:string,lines:string[])=>`<div style="margin:30px 0 0">${label(title,'#315842')}<table role="presentation" width="100%" style="border-collapse:collapse">${lines.map(l=>`<tr><td width="18" style="width:18px;padding:0 0 14px;vertical-align:top;font-size:17px;line-height:1.5;color:#c6a35b;font-weight:bold">•</td><td style="padding:0 0 14px;font-size:16px;line-height:1.5">${emailEscape(l)}</td></tr>`).join('')}</table></div>`;
  const html=emailLayout(d.company,'Your estimate',`Your ${d.title.toLowerCase()} from ${d.company}: ${money(d.totalCents)}`,
-  `<p>Hi ${emailEscape(first)},</p><p>Thank you for asking us to take a look. Your estimate is below. When it looks right, tap <strong>Review &amp; approve estimate</strong> and we’ll get you on the schedule.</p>`
-  +header+forWho+table
+  `<p style="margin:0 0 14px;font-size:17px">Hi ${emailEscape(first)},</p><p style="margin:0 0 24px;font-size:17px;line-height:1.55">Thanks for asking us to take a look. Here’s your estimate. If it looks good, tap the green button to approve it.</p>`
+  +header+facts+table
   +emailButton('Review & approve estimate',d.url)
-  +(d.conditions?emailCallout('Conditions',d.conditions,'navy'):'')
-  +(d.paymentTerms?emailCallout('Payment',d.paymentTerms,'gold'):'')
-  +emailParagraph('Questions or changes? Just reply to this email or give us a call. We would rather do it right than do it cheap.'),d.identity);
+  +(items.length?list('Good to know',items):'')
+  +(d.paymentTerms?list('Payment',[d.paymentTerms]):'')
+  +`<p style="margin:26px 0 0;font-size:17px;line-height:1.55">Questions or changes? Just reply to this email or give us a call. We’d rather do it right than do it cheap.</p>`,d.identity);
  const text=emailSignedText([`Hi ${first},`,'Thank you for asking us to take a look. Your estimate is below.',`${d.title} (Estimate ${d.number})`,...(multi?[`Services: ${d.services.join(', ')}`]:[]),
   `Prepared for ${d.name}${d.address?`, ${d.address}`:''}`,`Valid through ${until}`,...d.lines.map(l=>priced?`${l.description}: ${money(l.cents!)}`:`- ${l.description}`),`Estimate total: ${money(d.totalCents)}`,
   `Review and approve your estimate: ${d.url}`,...(d.conditions?['Conditions:',d.conditions]:[]),...(d.paymentTerms?['Payment:',d.paymentTerms]:[]),
