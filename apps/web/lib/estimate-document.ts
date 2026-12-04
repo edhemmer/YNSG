@@ -86,7 +86,8 @@ export const estimateClientSchema=z.object({name:z.string().trim().min(2).max(16
  .refine(c=>Boolean(c.phone||c.email),{message:'Enter a phone number or email.',path:['phone']});
 export const existingClientExtras=z.object({phone:z.string().trim().max(35).regex(plain).optional(),email:z.union([z.email().max(254),z.literal('')]).optional(),
  street:z.string().trim().max(200).regex(plain).optional(),city:z.string().trim().max(80).regex(plain).optional(),state:z.string().trim().max(80).regex(plain).optional(),postalCode:z.string().trim().max(10).optional()}).strict();
-export const estimateNewInput=z.object({organization:z.uuid(),key:z.string().min(16).max(100),serviceId:z.uuid(),minutes:z.number().int().min(1).max(1440),send:z.boolean(),
+export const estimateNewInput=z.object({organization:z.uuid(),key:z.string().min(16).max(100),serviceId:z.uuid().optional(),requestId:z.uuid().optional(),revision:z.number().int().positive().optional(),minutes:z.number().int().min(1).max(1440),send:z.boolean(),
  customerId:z.uuid().optional(),client:z.union([estimateClientSchema,existingClientExtras]).optional(),
  document:estimateDocumentSchema.refine(d=>d.lines.every(l=>l.cents!==null),{message:'Every line needs a price.'})}).strict()
- .refine(v=>v.customerId?true:estimateClientSchema.safeParse(v.client).success,{message:'Enter the client details.',path:['client']});
+ .refine(v=>v.requestId?v.revision!==undefined:Boolean(v.serviceId),{message:'Choose a service.',path:['serviceId']})
+ .refine(v=>v.customerId||v.requestId?true:estimateClientSchema.safeParse(v.client).success,{message:'Enter the client details.',path:['client']});

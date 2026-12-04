@@ -4,27 +4,34 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {sessionFetch} from '../lib/session-fetch';
 import {jobMenu,menuPriceCents,liveDefaultRates,type MenuItem} from '../lib/job-menu';
+import {linesFromRequest} from '../lib/estimate-from-request';
 import {defaultConditions,defaultPaymentTerms,defaultValidDays,estimateTitle,serviceLabel,uniqueServices} from '../lib/estimate-document';
 
 type Client={id:string;name:string;phone:string|null;email:string|null;street:string|null;city:string|null;state:string|null;postalCode:string|null};
 type Line={key:string;menuId?:string;service?:string;method?:MenuItem['method'];description:string;price:string;minutes:number};
 type Done={request:string;sent:boolean;recipient:string|null;name:string};
+/** A request already in the inbox: the estimate keeps its client and address and starts from what was asked for. */
+export type EstimateFromRequest={id:string;revision:number;customerId:string|null;name:string;phone:string;email:string;street:string;city:string;state:string;postalCode:string;services:{service:string;task:string}[]};
+type Props={organization:string;onClose:()=>void;onOpenRequest:(id:string)=>void;fromRequest?:EstimateFromRequest};
+
 const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const toCents=(v:string)=>{const n=Number(v.replace(/[$,\s]/g,''));return Number.isFinite(n)&&n>=0?Math.round(n*100):null;};
 const dollars=(c:number)=>(c/100).toFixed(2);
 const blankClient={name:'',phone:'',email:'',street:'',city:'',state:'IL',postalCode:''};
 const groups=Array.from(new Set(jobMenu.map(i=>i.service)));
 
-export default function NewEstimate(props:{organization:string;onClose:()=>void;onOpenRequest:(id:string)=>void}){
+export default function NewEstimate(props:Props){
  const [mounted,setMounted]=useState(false);useEffect(()=>setMounted(true),[]);
  // Rendered at the page root so no workspace layer can sit above the sheet.
  return mounted?createPortal(<EstimateSheet {...props}/>,document.body):null;
 }
-function EstimateSheet({organization,onClose,onOpenRequest}:{organization:string;onClose:()=>void;onOpenRequest:(id:string)=>void}){
- const [mode,setMode]=useState<'search'|'new'|'picked'>('search');
+function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props){
+ const [mode,setMode]=useState<'search'|'new'|'picked'>(fr?(fr.customerId?'picked':'new'):'search');
  const [query,setQuery]=useState(''),[clients,setClients]=useState<Client[]>([]),[searching,setSearching]=useState(false);
- const [picked,setPicked]=useState<Client|null>(null),[form,setForm]=useState(blankClient);
- const [lines,setLines]=useState<Line[]>([]),[picker,setPicker]=useState(false),[menuQuery,setMenuQuery]=useState(''),[community,setCommunity]=useState(false);
+ const [picked,setPicked]=useState<Client|null>(fr?.customerId?{id:fr.customerId,name:fr.name,phone:fr.phone||null,email:fr.email||null,street:fr.street||null,city:fr.city||null,state:fr.state||null,postalCode:fr.postalCode||null}:null),[form,setForm]=useState(fr&&!fr.customerId?{name:fr.name,phone:fr.phone,email:fr.email,street:fr.street,city:fr.city,state:fr.state||'IL',postalCode:fr.postalCode}:blankClient);
+ const [lines,setLines]=useState<Line[]>(()=>fr?linesFromRequest(fr.services):[]),[picker,setPicker]=useState(false),[menuQuery,setMenuQuery]=useState(''),[community,setCommunity]=useState(false);
+ // Tapping a price clears it for typing (the old amount shows faintly); leaving it empty puts the old amount back.
+ const [editing,setEditing]=useState<{key:string;prior:string}|null>(null);
  const [termsOpen,setTermsOpen]=useState(false),[title,setTitle]=useState<string|null>(null),[conditions,setConditions]=useState<string|null>(null),[payment,setPayment]=useState(defaultPaymentTerms),[days,setDays]=useState(defaultValidDays);
  const [catalog,setCatalog]=useState<{id:string;name:string}[]>([]);
  const [problems,setProblems]=useState<Record<string,string>>({}),[error,setError]=useState(''),[busy,setBusy]=useState<null|'save'|'send'>(null),[done,setDone]=useState<Done|null>(null);
@@ -86,13 +93,13 @@ function EstimateSheet({organization,onClose,onOpenRequest}:{organization:string
   if(Object.keys(found).length){setError('Fix the items marked in red.');sheet.current?.querySelector<HTMLElement>('.is-bad input,.is-bad textarea,.ne-alert-inline')?.scrollIntoView({block:'center',behavior:'smooth'});return;}
   const firstService=lines.find(l=>l.service)?.service;
   const service=catalog.find(c=>c.name===firstService)||catalog.find(c=>/something else/i.test(c.name))||catalog[0];
-  if(!service){setError('Services are still loading. Try again in a moment.');return;}
+  if(!service&&!fr){setError('Services are still loading. Try again in a moment.');return;}
   const minutes=Math.min(1440,Math.max(1,lines.reduce((s,l)=>s+l.minutes,0)||60));
   const docLines=lines.map((l,i)=>({description:l.description.trim(),cents:priced[i]!}));
   const document={title:(title??autoTitle).trim()||autoTitle,services:labels,lines:docLines,conditions:(conditions??autoConditions).trim(),paymentTerms:payment.trim(),validDays:days};
   const client=mode==='new'?{...form,name:form.name.trim(),phone:form.phone.trim(),email:form.email.trim(),street:form.street.trim(),city:form.city.trim(),state:form.state.trim(),postalCode:form.postalCode.trim()}
    :{...(form.email.trim()?{email:form.email.trim()}:{}),...(!picked?.street?{street:form.street.trim(),city:form.city.trim(),state:form.state.trim()||'IL',postalCode:form.postalCode.trim()}:{})};
-  const body={organization,serviceId:service.id,minutes,send,document,...(mode==='picked'&&picked?{customerId:picked.id}:{}),...(Object.keys(client).length?{client}:{})};
+  const body={organization,...(fr?{requestId:fr.id,revision:fr.revision}:{serviceId:service!.id}),minutes,send,document,...(mode==='picked'&&picked?{customerId:picked.id}:{}),...(Object.keys(client).length?{client}:{})};
   const fingerprint=JSON.stringify(body);if(attempt.current?.fingerprint!==fingerprint)attempt.current={fingerprint,key:crypto.randomUUID()+(send?'-send':'-save')};
   setBusy(send?'send':'save');
   try{
@@ -127,12 +134,12 @@ function EstimateSheet({organization,onClose,onOpenRequest}:{organization:string
       {field('email','Email',{type:'email',inputMode:'email',autoComplete:'email',maxLength:254})}
       {field('street','Street address',{autoComplete:'street-address',maxLength:200})}
       <div className="ne-row3">{field('city','City',{autoComplete:'address-level2',maxLength:80})}{field('state','State',{autoComplete:'address-level1',maxLength:80})}{field('postalCode','ZIP',{inputMode:'numeric',autoComplete:'postal-code',maxLength:10})}</div>
-      <button type="button" className="ne-link" onClick={()=>{setMode('search');setProblems({});}}>Pick an existing client instead</button>
+      {!fr&&<button type="button" className="ne-link" onClick={()=>{setMode('search');setProblems({});}}>Pick an existing client instead</button>}
      </div>}
      {mode==='picked'&&picked&&<div className="ne-picked">
       <div className="ne-avatar" aria-hidden="true">{picked.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}</div>
       <div className="ne-picked-text"><strong>{picked.name}</strong><span>{picked.street?[picked.street,picked.city,[picked.state,picked.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', '):'No address on file'}</span><span>{[picked.phone,picked.email].filter(Boolean).join(' · ')||'No contact on file'}</span></div>
-      <button type="button" className="ne-link" onClick={()=>{setPicked(null);setMode('search');setProblems({});}}>Change</button>
+      {!fr&&<button type="button" className="ne-link" onClick={()=>{setPicked(null);setMode('search');setProblems({});}}>Change</button>}
       {(!picked.email||!picked.street)&&<div className="ne-grid ne-missing">
        {!picked.email&&field('email','Email (to send the estimate)',{type:'email',inputMode:'email',maxLength:254})}
        {!picked.street&&<>{field('street','Street address',{maxLength:200})}<div className="ne-row3">{field('city','City',{maxLength:80})}{field('state','State',{maxLength:80})}{field('postalCode','ZIP',{inputMode:'numeric',maxLength:10})}</div></>}
@@ -141,9 +148,9 @@ function EstimateSheet({organization,onClose,onOpenRequest}:{organization:string
     </section>
 
     <section className="ne-card" aria-labelledby="ne-services"><h3 id="ne-services">Services</h3>
-     {lines.length>0&&<ul className="ne-lines">{lines.map((l,i)=><li key={l.key} className={problems['line-'+l.key]?'is-bad':undefined}>
+     {lines.length>0&&<ul className="ne-lines">{lines.map(l=><li key={l.key} className={problems['line-'+l.key]?'is-bad':undefined}>
       <label className="ne-line-desc"><span className="sr-only">Description</span><input value={l.description} maxLength={200} placeholder="What you’ll do" onChange={e=>update(l.key,{description:e.target.value})}/></label>
-      <label className="ne-line-price"><span className="sr-only">Price</span><span aria-hidden="true">$</span><input value={l.price} inputMode="decimal" placeholder="0.00" onChange={e=>update(l.key,{price:e.target.value})} onBlur={()=>{const c=priced[i];if(c!==null&&c!==undefined)update(l.key,{price:dollars(c)});}}/></label>
+      <label className="ne-line-price"><span className="sr-only">Price</span><span aria-hidden="true">$</span><input type="text" value={l.price} inputMode="decimal" autoComplete="off" enterKeyHint="done" placeholder={editing?.key===l.key&&editing.prior?editing.prior:'0.00'} onFocus={()=>{setEditing({key:l.key,prior:l.price});update(l.key,{price:''});}} onChange={e=>update(l.key,{price:e.target.value})} onBlur={()=>{const prior=editing?.key===l.key?editing.prior:'';setEditing(null);const c=toCents(l.price);if(!l.price.trim()&&prior)update(l.key,{price:prior});else if(c!==null)update(l.key,{price:dollars(c)});}}/></label>
       <button type="button" className="ne-remove" aria-label={'Remove '+(l.description||'item')} onClick={()=>setLines(ls=>ls.filter(x=>x.key!==l.key))}>×</button>
       {l.service&&<small>{serviceLabel(l.service)}{l.method==='hourly'?' · billed on actual time':''}</small>}
       {problems['line-'+l.key]&&<em>{problems['line-'+l.key]}</em>}

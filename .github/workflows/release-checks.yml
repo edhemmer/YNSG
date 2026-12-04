@@ -66,6 +66,8 @@ jobs:
         run: node scripts/verify-customer-account.mjs
       - name: Verify mobile owner workflow and responsive drawer
         run: node scripts/verify-owner-mobile.mjs
+      - name: Verify the New estimate sheet edits prices on a phone
+        run: node scripts/verify-new-estimate.mjs
       - name: Verify workspace history, live permission changes and compact invoices
         run: node scripts/verify-workspace-navigation.mjs
       - name: Verify private owner network, support flow and phone readability

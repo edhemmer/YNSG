@@ -13,3 +13,9 @@
 .estimate-status{margin:10px 0;padding:12px 14px;border-left:4px solid var(--gold);background:#fff8ea;border-radius:8px}.estimate-status p{margin:0 0 6px}
 .field-problem{display:block;margin-top:6px;color:#892d1e;font-weight:600;font-size:.95rem}.field-problem-summary{color:#892d1e;font-weight:700;margin:4px 0 8px}[aria-invalid=true]{border-color:#892d1e;box-shadow:0 0 0 2px #892d1e22}
 .quick-client-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}@media(max-width:520px){.quick-client-row{grid-template-columns:1fr 1fr}.quick-client-row label:first-child{grid-column:1/-1}}
+/* Create estimate from a request: one clear button; the hourly / in-person path stays folded. */
+.quote-launch{display:grid;gap:8px;margin:4px 0 14px}
+.quote-launch .quote-launch-main{min-height:56px;border-radius:14px;background:#10283c;color:#fff;border:0;font-size:1.1rem;font-weight:800;box-shadow:0 8px 22px #10283c2e}
+.quote-advanced{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+.quote-advanced>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--green)}
+.estimate-status{color:#10283c}.estimate-status .tiny{color:#3d4f57}

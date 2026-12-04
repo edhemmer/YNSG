@@ -26,7 +26,8 @@ import WorkingPrice from './working-price';
 import OwnerInvoicePricingSummary from './owner-invoice-pricing-summary';
 import TaskTimer from './task-timer';
 import EstimateBuilder,{type EstimateResult} from './estimate-builder';
-import EstimateDetails,{EstimateStatus,documentFrom,type EstimateDetailsValue} from './estimate-details';
+import {EstimateStatus} from './estimate-details';
+import NewEstimate,{type EstimateFromRequest} from './new-estimate';
 import AppointmentSummary from './appointment-summary';
 import InvoiceDelivery from './invoice-delivery';
 import InvoicePayments from './invoice-payments';
@@ -168,30 +169,24 @@ function WorkflowQuoteForm({request,busy,submit,organization,canLink,onSent}:{re
  const tasks=requestTasks(request.original_submission).map(s=>s.task&&s.task.trim()?s.task:s.service);
  const visit=request.appointments.filter(a=>['reserved','confirmed'].includes(a.status)).at(-1),booked=visit?Math.round((Date.parse(visit.end_at)-Date.parse(visit.start_at))/60000):null;
  const [dirty,setDirty]=useState(false);useUnsavedEntry('quote:'+request.id,dirty);
- const [details,setDetails]=useState<EstimateDetailsValue|null>(null),[sending,setSending]=useState(false),[sendError,setSendError]=useState(''),sendAttempt=useRef<{fingerprint:string;key:string}|null>(null);
- const requestServices=requestTasks(request.original_submission).map(s=>s.service).filter(Boolean) as string[];
- async function sendEstimate(customerId:string|null){
-  if(!estimate||!details||estimate.totalCents===null)return;
-  const body={publish:{request:request.id,revision:request.revision,scope:estimate.scope,minutes:estimate.minutes,crewSize:people,...(rateCents!==null?{rateCents}:{}),totalCents:estimate.totalCents,community,eligibilityReviewed:community,customerId},document:documentFrom(details,estimate.lines,estimate.totalCents)};
-  // Same details reuse the same key, so a retry after a dropped connection never double-saves or double-sends.
-  const fingerprint=JSON.stringify(body);if(sendAttempt.current?.fingerprint!==fingerprint)sendAttempt.current={fingerprint,key:crypto.randomUUID()+'-est'};
-  setSending(true);setSendError('');
-  try{const r=await sessionFetch('/api/estimate-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({organization,key:sendAttempt.current.key,...body})});const d=await r.json().catch(()=>({}));
-   if(!r.ok)throw Error(d.error||'The estimate could not be sent.');sendAttempt.current=null;setDirty(false);onSent();}
-  catch(e){setSendError((e instanceof Error?e.message:'The estimate could not be sent.')+' Nothing was emailed. Fix it and tap Send again.');}finally{setSending(false);}
- }
- return <form onChangeCapture={()=>setDirty(true)} onSubmit={e=>{e.preventDefault();if(!estimate)return;const f=new FormData(e.currentTarget);const submitter=(e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;const agreed=submitter?.value==='agreed';if(submitter?.value==='send'){void sendEstimate((f.get('customerId') as string)||null);return;}void submit({command:agreed?'SaveAgreedQuote':'PublishQuote',id:request.id,revision:request.revision,scope:estimate.scope,minutes:estimate.minutes,crewSize:people,...(rateCents!==null?{rateCents}:{}),...(estimate.totalCents!==null?{totalCents:estimate.totalCents}:{}),community,eligibilityReviewed:community,customerId:f.get('customerId')||null}).then(result=>{if((result as {ok?:boolean}|undefined)?.ok)setDirty(false);});}}><fieldset disabled={busy||sending}>
+ const [sheet,setSheet]=useState(false);
+ const sub=request.original_submission as Record<string,unknown>,str=(k:string)=>typeof sub[k]==='string'?String(sub[k]):'';
+ const fromRequest:EstimateFromRequest={id:request.id,revision:request.revision,customerId:request.customer_id??null,name:str('name'),phone:str('phone'),email:str('email'),street:str('street'),city:str('city'),state:str('state')||'IL',postalCode:str('postalCode'),
+  services:requestTasks(request.original_submission).map(t=>({service:t.service||'',task:t.task||''}))};
+ return <div className="quote-start">
+  <div className="quote-launch"><button type="button" className="quote-launch-main" disabled={busy} onClick={()=>setSheet(true)}>Create estimate</button>
+   <p className="tiny">Client and services are filled in from this request. Change any price, then send.</p></div>
+  {sheet&&<NewEstimate organization={organization} fromRequest={fromRequest} onClose={()=>{setSheet(false);onSent();}} onOpenRequest={()=>{}}/>}
+  <details className="quote-advanced"><summary>Agreed in person or hourly pricing</summary>
+ <form onChangeCapture={()=>setDirty(true)} onSubmit={e=>{e.preventDefault();if(!estimate)return;const f=new FormData(e.currentTarget);const submitter=(e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;const agreed=submitter?.value==='agreed';void submit({command:agreed?'SaveAgreedQuote':'PublishQuote',id:request.id,revision:request.revision,scope:estimate.scope,minutes:estimate.minutes,crewSize:people,...(rateCents!==null?{rateCents}:{}),...(estimate.totalCents!==null?{totalCents:estimate.totalCents}:{}),community,eligibilityReviewed:community,customerId:f.get('customerId')||null}).then(result=>{if((result as {ok?:boolean}|undefined)?.ok)setDirty(false);});}}><fieldset disabled={busy}>
   <legend>Work and labor estimate</legend>{canLink&&!request.customer_id&&<CustomerPicker organization={organization} onChanged={()=>setDirty(true)}/>}
   <EstimateBuilder key={community?'community':'standard'} bookedMinutes={booked} tasks={tasks} rateCents={rateCents} community={community} people={people} minimumMinutes={rates?.minimum} onChange={(next,edited)=>{setEstimate(next);if(edited)setDirty(true);}}/>
   <details className="estimate-options"><summary>People &amp; rate options</summary><label>Planned people — owner planning<select name="crewSize" value={people} onChange={e=>setPeople(Number(e.target.value))}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n} {n===1?'person':'people'}</option>)}</select></label><label>Hourly rate per person ($)<input type="number" min="0" max="9999999.99" step="0.01" placeholder={rates?String((community?rates.community:rates.standard)/100):'Company rate'} value={rate} onChange={e=>setRate(e.target.value)}/></label><p className="tiny">Leave blank to use your saved rate. Hourly tasks use this rate; project prices stay as entered.</p></details>
   {request.original_submission.communityRate==='Yes'&&<p className="request-rate-note">The customer asked about the Community Rate.</p>}<label className="check"><input type="checkbox" name="community" checked={community} onChange={e=>setCommunity(e.target.checked)}/>Apply Community Rate · eligibility checked</label>
-  <EstimateDetails organization={organization} requestServices={requestServices} hourly={Boolean(estimate?.hourly)} onChange={setDetails}/>
-  <div className="estimate-send-actions"><button type="submit" value="send" name="quoteAction" disabled={!estimate||!details||estimate.totalCents===null||sending}>{sending?'Sending estimate…':'Save & send estimate to customer'}</button></div>
-  {sendError&&<p role="alert" className="error">{sendError}</p>}
-  <p className="tiny">The customer gets a branded estimate email with an Approve button. When they approve, the agreed quote is saved, the job is prepared and you get an email.</p>
-  <div className="estimate-other-saves"><p className="tiny">Already agreed in person, or not ready to email?</p>
+  <div className="estimate-other-saves">
   {canLink&&<button type="submit" value="agreed" name="quoteAction" disabled={!estimate} className="secondary">Save agreed quote &amp; prepare job</button>}<button type="submit" value="quote" name="quoteAction" disabled={!estimate} className="secondary">Save quote only (no email)</button><p className="tiny">Choose “Save agreed quote” only after the customer has agreed to the work and price. A quote-only save does not create or approve a job. You can still change the price on the job and the invoice later.</p></div>
- </fieldset></form>;
+ </fieldset></form></details>
+ </div>;
 }
 
 /** Right after payment is the best moment to ask for a review. Opens the owner's own text or mail app with the

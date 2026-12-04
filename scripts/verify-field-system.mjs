@@ -26,7 +26,7 @@ try{
    await page.goto(origin+'/owner/practice');await page.locator('.request-summary-card').first().waitFor();
    const card=page.locator('.request-summary-card').filter({hasText:'Sample — New request'});await card.getByRole('button',{name:/^Continue workflow/}).click();
    // Estimate first: a new request opens the estimate; the calendar opens only after the work is agreed.
-   const job=page.locator('.field-job');await job.getByRole('button',{name:'Save agreed quote & prepare job',exact:true}).waitFor();assert.equal(await job.getByRole('button',{name:/Schedule appointment|Choose appointment/}).count(),0);assert.equal(await job.getByRole('button',{name:/Start work|Record received payment|Approve and issue invoice/}).count(),0);
+   const job=page.locator('.field-job');await job.getByText('Agreed in person or hourly pricing',{exact:true}).click();await job.getByRole('button',{name:'Save agreed quote & prepare job',exact:true}).waitFor();assert.equal(await job.getByRole('button',{name:/Schedule appointment|Choose appointment/}).count(),0);assert.equal(await job.getByRole('button',{name:/Start work|Record received payment|Approve and issue invoice/}).count(),0);
    await layout(page,engine+' '+width+' '+theme+' pending decision');if(width===390&&theme==='light')await page.screenshot({path:output+'/'+engine+'-pending.png',fullPage:true});
    for(const hours of await job.getByLabel('Hours',{exact:true}).all())await hours.fill('1');await job.getByRole('button',{name:'Save agreed quote & prepare job',exact:true}).click();
    await job.getByRole('button',{name:'Choose appointment',exact:true}).click();await job.locator('input[name="visitTime"]').fill('10:00');

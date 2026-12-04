@@ -171,7 +171,7 @@ try{
    const match=page.locator('[aria-label="Matching work"] .field-queue-row');await match.waitFor();assert.match(await match.textContent(),/100 Fictional Lane.*DeKalb/);
    await page.addStyleTag({content:'html{font-size:32px!important}'});await layout(page,engine+' pending address finder '+width+' '+theme);
    if(width===390&&theme==='light')await page.screenshot({path:output+'/'+engine+'-request-finder.png',fullPage:true});
-   await match.click();await heading(page,'Job');await page.getByRole('button',{name:'Save agreed quote & prepare job',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:/Schedule appointment|Review appointment/}).count(),0);await page.getByRole('button',{name:'Back to Today',exact:true}).click();await heading(page,'Today');assert.equal(writes.length,0);await page.close();
+   await match.click();await heading(page,'Job');await page.getByRole('button',{name:'Create estimate',exact:true}).waitFor();await page.getByText('Agreed in person or hourly pricing',{exact:true}).click();await page.getByRole('button',{name:'Save agreed quote & prepare job',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:/Schedule appointment|Review appointment/}).count(),0);await page.getByRole('button',{name:'Back to Today',exact:true}).click();await heading(page,'Today');assert.equal(writes.length,0);await page.close();
   }
   for(const width of [320,390,1366])for(const theme of ['light','dark']){
    const {page,writes,control}=await mount({width,theme,path:'?section=Activity'});await heading(page,'Activity');const activity=page.getByRole('region',{name:'Notification attention'});
