@@ -1,6 +1,7 @@
 // Pure estimate math shared by the owner estimate builder and tests.
 import {hourlyCharge} from './invoice-billing.ts';
 import {invoiceChargeCents} from './invoice-charge.ts';
+import {workName} from './estimate-from-request.ts';
 import {menuItemFor,plannedBillMinutes,menuPriceCents} from './job-menu.ts';
 const dollars=(c:number)=>(c/100).toFixed(2);
 let seq=0;export const newLineKey=()=>'line-'+(++seq);
@@ -17,7 +18,7 @@ export function customerLines(lines:EstimateLine[],calc:{cents:number[];minimumT
 }
 
 export function startingLines(tasks:string[],community:boolean):EstimateLine[]{
- const names=tasks.map(t=>t.trim()).filter(Boolean);
+ const names=tasks.map(workName).filter(Boolean);
  return (names.length?names:['Work requested']).slice(0,25).map(name=>{
   const item=menuItemFor(name);
   if(!item)return {key:nextKey(),description:name,method:'hours',minutes:60,price:''};

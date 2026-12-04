@@ -22,7 +22,7 @@ import { invoiceDocument } from "./invoice-document";
 import { paidInvoiceMessage } from "./paid-invoice-message";
 import { invoiceMessage } from "./invoice-message";
 import {estimateMessage,estimateApprovedMessage,estimateLinkToken,estimateLinkUrl} from "./estimate-message";
-import {estimateNumber} from "./estimate-document";
+import {estimateNumber,tidyCity,tidyState} from "./estimate-document";
 import { requestDeclinedMessage } from "./request-message";
 import { ownerRequestEmail } from "../../../lib/owner-request-email.js";
 type Intent = {
@@ -109,7 +109,7 @@ export async function dispatchGoogleMail(org: string, db: SupabaseClient) {
       if(issued.error)continue;
       const submission=request.data.original_submission;
       try{({to,subject,body,html}=estimateMessage({company:config.data.settings.displayName,recipient:issued.data.recipient,name:String(submission.name||''),
-        address:[submission.street,submission.city,submission.state].filter(Boolean).join(", "),title:doc.data.title,services:doc.data.services,lines:doc.data.lines,
+        address:[submission.street,submission.city&&tidyCity(String(submission.city)),submission.state&&tidyState(String(submission.state))].filter(Boolean).join(", "),title:doc.data.title,services:doc.data.services,lines:doc.data.lines,
         totalCents:doc.data.total_cents,conditions:doc.data.conditions,paymentTerms:doc.data.payment_terms,validUntil:issued.data.expiresAt,
         number:estimateNumber(item.object_id,version),url:estimateLinkUrl(process.env.APP_ORIGIN!,tokenValue),identity}));}catch{continue;}
     } else if (item.kind === "quote.owner_approved") {
