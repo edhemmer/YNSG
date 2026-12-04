@@ -385,7 +385,7 @@
 html[data-theme=dark] .company-workspace .owner-job-entry>button:first-child{background:transparent;color:#f1f5f2;border-color:#c6a35b}
 /* Job progress: Request → Estimate → Scheduled → Work → Invoice → Paid */
 .company-workspace .job-progress{list-style:none;display:flex;margin:0;padding:12px 16px 14px;gap:0;overflow-x:auto;border-bottom:1px solid var(--os-border,#e2e7eb)}
-.company-workspace .job-progress li{flex:1 1 0;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font-size:.75rem;font-weight:600;color:#6b7a83;text-align:center}
+.company-workspace .job-progress li{flex:1 1 0;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font-size:.75rem;font-weight:600;color:#56656e;text-align:center}
 .company-workspace .job-progress li:not(:first-child)::before{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:#d8e0dc;z-index:0}
 .company-workspace .job-progress li.job-progress-done:not(:first-child)::before,.company-workspace .job-progress li.job-progress-current:not(:first-child)::before{background:#315842}
 .company-workspace .job-progress-dot{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #c9d3ce;color:#fff;font-size:.75rem;line-height:1}
@@ -400,3 +400,6 @@ html[data-theme=dark] .company-workspace .job-progress-current{color:#f1f5f2}
 html[data-theme=dark] .company-workspace .job-progress-done{color:#9fd3b6}
 /* Keep long customer names clear of the initials bubble on the Today card. */
 .company-workspace .field-current:has(.field-avatar) h2{padding-right:68px}
+/* Readability audit: progress step labels at least 13px, and the done-step green dark enough on white. */
+.company-workspace .job-progress li,.company-workspace .job-progress .job-progress-label{font-size:13px}
+:root:not([data-theme=dark]) .company-workspace .job-progress-done{color:#264735}
