@@ -5,7 +5,7 @@ import {createPortal} from 'react-dom';
 import {sessionFetch} from '../lib/session-fetch';
 import {jobMenu,menuPriceCents,liveDefaultRates,type MenuItem} from '../lib/job-menu';
 import {linesFromRequest} from '../lib/estimate-from-request';
-import {defaultConditions,defaultPaymentTerms,defaultValidDays,estimateTitle,serviceLabel,uniqueServices} from '../lib/estimate-document';
+import {defaultConditions,defaultPaymentTerms,validDaysFor,estimateTitle,serviceLabel,tidyCity,tidyState,uniqueServices} from '../lib/estimate-document';
 
 type Client={id:string;name:string;phone:string|null;email:string|null;street:string|null;city:string|null;state:string|null;postalCode:string|null};
 type Line={key:string;menuId?:string;service?:string;method?:MenuItem['method'];description:string;price:string;minutes:number};
@@ -32,7 +32,7 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
  const [lines,setLines]=useState<Line[]>(()=>fr?linesFromRequest(fr.services):[]),[picker,setPicker]=useState(false),[menuQuery,setMenuQuery]=useState(''),[community,setCommunity]=useState(false);
  // Tapping a price clears it for typing (the old amount shows faintly); leaving it empty puts the old amount back.
  const [editing,setEditing]=useState<{key:string;prior:string}|null>(null);
- const [termsOpen,setTermsOpen]=useState(false),[title,setTitle]=useState<string|null>(null),[conditions,setConditions]=useState<string|null>(null),[payment,setPayment]=useState(defaultPaymentTerms),[days,setDays]=useState(defaultValidDays);
+ const [termsOpen,setTermsOpen]=useState(false),[title,setTitle]=useState<string|null>(null),[conditions,setConditions]=useState<string|null>(null),[payment,setPayment]=useState(defaultPaymentTerms),[days,setDays]=useState<number|null>(null);
  const [catalog,setCatalog]=useState<{id:string;name:string}[]>([]);
  const [problems,setProblems]=useState<Record<string,string>>({}),[error,setError]=useState(''),[busy,setBusy]=useState<null|'save'|'send'>(null),[done,setDone]=useState<Done|null>(null);
  const attempt=useRef<{fingerprint:string;key:string}|null>(null);
@@ -96,9 +96,9 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
   if(!service&&!fr){setError('Services are still loading. Try again in a moment.');return;}
   const minutes=Math.min(1440,Math.max(1,lines.reduce((s,l)=>s+l.minutes,0)||60));
   const docLines=lines.map((l,i)=>({description:l.description.trim(),cents:priced[i]!}));
-  const document={title:(title??autoTitle).trim()||autoTitle,services:labels,lines:docLines,conditions:(conditions??autoConditions).trim(),paymentTerms:payment.trim(),validDays:days};
-  const client=mode==='new'?{...form,name:form.name.trim(),phone:form.phone.trim(),email:form.email.trim(),street:form.street.trim(),city:form.city.trim(),state:form.state.trim(),postalCode:form.postalCode.trim()}
-   :{...(form.email.trim()?{email:form.email.trim()}:{}),...(!picked?.street?{street:form.street.trim(),city:form.city.trim(),state:form.state.trim()||'IL',postalCode:form.postalCode.trim()}:{})};
+  const document={title:(title??autoTitle).trim()||autoTitle,services:labels,lines:docLines,conditions:(conditions??autoConditions).trim(),paymentTerms:payment.trim(),validDays:days??validDaysFor(labels)};
+  const client=mode==='new'?{...form,name:form.name.trim(),phone:form.phone.trim(),email:form.email.trim(),street:form.street.trim(),city:tidyCity(form.city),state:tidyState(form.state),postalCode:form.postalCode.trim()}
+   :{...(form.email.trim()?{email:form.email.trim()}:{}),...(!picked?.street?{street:form.street.trim(),city:tidyCity(form.city),state:tidyState(form.state)||'IL',postalCode:form.postalCode.trim()}:{})};
   const body={organization,...(fr?{requestId:fr.id,revision:fr.revision}:{serviceId:service!.id}),minutes,send,document,...(mode==='picked'&&picked?{customerId:picked.id}:{}),...(Object.keys(client).length?{client}:{})};
   const fingerprint=JSON.stringify(body);if(attempt.current?.fingerprint!==fingerprint)attempt.current={fingerprint,key:crypto.randomUUID()+(send?'-send':'-save')};
   setBusy(send?'send':'save');
@@ -172,7 +172,7 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
       <label className="ne-field"><span>Estimate title</span><input value={title??autoTitle} maxLength={120} onChange={e=>setTitle(e.target.value)}/></label>
       <label className="ne-field"><span>Conditions</span><textarea rows={7} maxLength={4000} value={conditions??autoConditions} onChange={e=>setConditions(e.target.value)}/></label>
       <label className="ne-field"><span>Payment</span><textarea rows={3} maxLength={1000} value={payment} onChange={e=>setPayment(e.target.value)}/></label>
-      <label className="ne-field ne-days"><span>Good for (days)</span><input type="number" min={1} max={180} value={days} onChange={e=>setDays(Math.max(1,Math.min(180,Math.round(Number(e.target.value)||30))))}/></label>
+      <label className="ne-field ne-days"><span>Good for (days)</span><input type="number" min={1} max={180} value={days??validDaysFor(labels)} onChange={e=>setDays(Math.max(1,Math.min(180,Math.round(Number(e.target.value)||30))))}/></label>
      </div>}
     </section>
    </div>

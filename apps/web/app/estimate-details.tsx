@@ -3,7 +3,7 @@
 // how long the estimate stays open. Starts from smart defaults; the owner can change everything per estimate.
 import {useEffect,useMemo,useState} from 'react';
 import {sessionFetch} from '../lib/session-fetch';
-import {defaultConditions,defaultPaymentTerms,defaultValidDays,estimateTitle,serviceLabel,uniqueServices,type EstimateDocument,type EstimateDocLine} from '../lib/estimate-document';
+import {defaultConditions,defaultPaymentTerms,validDaysFor,estimateTitle,serviceLabel,uniqueServices,type EstimateDocument,type EstimateDocLine} from '../lib/estimate-document';
 
 export type EstimateDetailsValue=Omit<EstimateDocument,'lines'>;
 export default function EstimateDetails({organization,requestServices,hourly,onChange}:{organization:string;requestServices:string[];hourly:boolean;onChange:(v:EstimateDetailsValue|null)=>void}){
@@ -13,12 +13,12 @@ export default function EstimateDetails({organization,requestServices,hourly,onC
  const [title,setTitle]=useState<string|null>(null);
  const [conditions,setConditions]=useState<string|null>(null);
  const [payment,setPayment]=useState(defaultPaymentTerms);
- const [days,setDays]=useState(defaultValidDays);
+ const [days,setDays]=useState<number|null>(null);
  useEffect(()=>{let active=true;void sessionFetch('/api/owner-catalog?'+new URLSearchParams({organization}),{cache:'no-store'}).then(async r=>{if(!r.ok)return;const d=await r.json();if(active)setCatalog(uniqueServices((d.services||[]).map((s:{name:string})=>s.name)));}).catch(()=>{});return()=>{active=false;};},[organization]);
  const options=useMemo(()=>uniqueServices([...catalog,...picked]),[catalog,picked]);
  const autoTitle=picked.length?estimateTitle(picked):'';
  const autoConditions=defaultConditions(picked,hourly);
- const value:EstimateDetailsValue|null=picked.length&&(title??autoTitle).trim().length>=3?{title:(title??autoTitle).trim(),services:picked,conditions:(conditions??autoConditions).trim(),paymentTerms:payment.trim(),validDays:days}:null;
+ const value:EstimateDetailsValue|null=picked.length&&(title??autoTitle).trim().length>=3?{title:(title??autoTitle).trim(),services:picked,conditions:(conditions??autoConditions).trim(),paymentTerms:payment.trim(),validDays:days??validDaysFor(picked)}:null;
  const signature=JSON.stringify(value);
  useEffect(()=>{onChange(value);},[signature]); // eslint-disable-line react-hooks/exhaustive-deps
  const toggle=(s:string)=>setPicked(p=>p.some(x=>x.toLowerCase()===s.toLowerCase())?p.filter(x=>x.toLowerCase()!==s.toLowerCase()):uniqueServices([...p,s]));
@@ -31,7 +31,7 @@ export default function EstimateDetails({organization,requestServices,hourly,onC
   <label>Estimate title<input maxLength={120} value={title??autoTitle} onChange={e=>setTitle(e.target.value)}/></label>{title!==null&&<button type="button" className="link" onClick={()=>setTitle(null)}>Use automatic title</button>}
   <label>Conditions<textarea rows={8} maxLength={4000} value={conditions??autoConditions} onChange={e=>setConditions(e.target.value)}/></label>{conditions!==null&&<button type="button" className="link" onClick={()=>setConditions(null)}>Rebuild from services</button>}
   <label>Payment<textarea rows={3} maxLength={1000} value={payment} onChange={e=>setPayment(e.target.value)}/></label>
-  <label>Estimate good for (days)<input type="number" min={1} max={180} value={days} onChange={e=>setDays(Math.max(1,Math.min(180,Math.round(Number(e.target.value)||30))))}/></label>
+  <label>Estimate good for (days)<input type="number" min={1} max={180} value={days??validDaysFor(picked)} onChange={e=>setDays(Math.max(1,Math.min(180,Math.round(Number(e.target.value)||30))))}/></label>
  </fieldset>;
 }
 

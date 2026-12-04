@@ -34,6 +34,10 @@ const friendly:Record<string,string>={
  'concrete pressure washing':'Concrete Washing','accessibility help':'Accessibility Help',
 };
 const titleCase=(s:string)=>s.trim().replace(/\s+/g,' ').split(' ').map(w=>w&&(w==='&'?w:w[0]!.toUpperCase()+w.slice(1))).join(' ');
+/** "dekalb" -> "DeKalb", "sycamore" -> "Sycamore", "il" -> "IL". Leaves mixed-case entries as typed. */
+const placeNames:Record<string,string>={dekalb:'DeKalb','de kalb':'DeKalb',lasalle:'LaSalle','la salle':'LaSalle',mchenry:'McHenry'};
+export function tidyCity(city:string){const t=city.trim().replace(/\s+/g,' ');if(!t||t!==t.toLowerCase()&&t!==t.toUpperCase())return t;return placeNames[t.toLowerCase()]??titleCase(t.toLowerCase());}
+export function tidyState(state:string){const t=state.trim();return t.length===2?t.toUpperCase():t;}
 export function serviceLabel(name:string){const key=name.trim().toLowerCase();return friendly[key]??titleCase(name);}
 
 /** One service: "Snow Clearing Estimate". Two or more: "Multi-Service Estimate" (services listed beneath it). */
@@ -49,16 +53,17 @@ export function uniqueServices(services:string[]){
 }
 
 const general=[
- 'This estimate is based on what we discussed and what we could see. If we find something different on site, we will talk with you before doing any extra work.',
- 'Materials, parts and supplies are not included unless they are listed above.',
+ 'Priced from what we discussed and saw. If anything is different on site, we will talk with you before doing extra work.',
+ 'Materials and supplies are not included unless listed above.',
 ];
 const byService:{match:RegExp;lines:string[]}[]=[
  {match:/snow/i,lines:[
-  'Snow service starts when snowfall reaches 2 inches or more. Each visit is billed per visit at the price above.',
-  'The price covers up to 5 inches of snow. Deeper, drifted or packed snow may add up to 50% to that visit, and we will let you know first.',
-  'Clearing is done with shovels or a walk-behind snow blower. Salt and ice melt are not included.',
-  'Visits are scheduled in order after the snow stops, so exact arrival times are not guaranteed during a storm.',
-  'Please keep cars, hoses and other items clear of the areas to be cleared, and mark driveway edges if you can.',
+  'We come out when 2 inches or more falls. The price above is per visit and covers up to 5 inches.',
+  'If the snow is deeper than 5 inches, drifted or packed, we will talk with you about the price before we start.',
+  'Shovel or walk-behind snow blower. Salt and ice melt are not included.',
+  'We clear in route order after the snow stops, so arrival times vary during a storm.',
+  'Please move cars, hoses and other items out of the way, and mark driveway edges if you can.',
+  'This estimate covers the whole snow season, through April 30.',
  ]},
  {match:/mulch/i,lines:['Mulch amounts are estimated from the beds we reviewed. If more is needed, we will confirm the added cost with you before using it.']},
  {match:/lawn|mow/i,lines:['Mowing includes mowing, trimming, edging and blowing clippings off walks and drives.','Visits may move a day for rain or wet ground.']},
@@ -76,6 +81,13 @@ export function defaultConditions(services:string[],hourly:boolean){
 }
 export const defaultPaymentTerms='Payment is due when the work is done. We accept Zelle and cash. Credit and debit card payments are coming soon; a card processing fee will apply to card payments.';
 export const defaultValidDays=30;
+/** Snow estimates are good for the whole season (through April 30); everything else defaults to 30 days. Capped at the 180-day limit. */
+export function validDaysFor(services:string[],now=new Date()){
+ if(!services.some(s=>/snow/i.test(s)))return defaultValidDays;
+ const y=now.getMonth()>=4?now.getFullYear()+1:now.getFullYear();
+ const end=new Date(y,3,30);
+ return Math.max(1,Math.min(180,Math.ceil((end.getTime()-now.getTime())/86400000)));
+}
 
 export function estimateNumber(quote:string,version:number){return quote.replace(/-/g,'').slice(0,6).toUpperCase()+'-'+version;}
 

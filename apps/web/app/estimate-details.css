@@ -19,3 +19,16 @@
 .quote-advanced{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
 .quote-advanced>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--green)}
 .estimate-status{color:#10283c}.estimate-status .tiny{color:#3d4f57}
+/* Dark mode: the estimate editor and sent-estimate card used fixed cream backgrounds,
+   which left the dark theme's light text (labels, chips, status, Resend) nearly invisible. */
+[data-theme=dark] .estimate-details{background:#132331;border-color:#354450;color:#e6edf3}
+[data-theme=dark] .estimate-details legend{color:#e6edf3;background:#132331;border-radius:6px}
+[data-theme=dark] .estimate-details label,[data-theme=dark] .estimate-details .tiny{color:#d3dde6}
+[data-theme=dark] .estimate-service-chips .chip{background:#1c2f3f;border-color:#46596a;color:#e6edf3}
+[data-theme=dark] .estimate-service-chips .chip.is-on{background:#3c7a57;border-color:#7fbf9a;color:#fff}
+[data-theme=dark] .estimate-title-preview{background:#0b1620;border:1px solid #354450}
+[data-theme=dark] .estimate-details button.link{color:#9fd3b2}
+[data-theme=dark] .estimate-status{background:#1d2a24;border-left-color:#d4b062;color:#f3efe2}
+[data-theme=dark] .estimate-status strong{color:#fff}
+[data-theme=dark] .estimate-status .tiny{color:#d9d2bf}
+[data-theme=dark] .company-workspace .estimate-status .secondary{background:#2b3a33!important;color:#fff!important;border:1px solid #7f8f86!important}

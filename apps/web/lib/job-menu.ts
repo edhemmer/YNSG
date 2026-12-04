@@ -75,7 +75,7 @@ export const jobMenu:MenuItem[]=[
   {id:'yard-materials',name:'Move yard materials',matches:['Moving yard materials'],method:'hourly',minutes:120,includes:'Move stone, pavers, soil or debris on site.'},
  ]),
  ...m('Snow clearing',[
-  {id:'snow-drive-walks',name:'Driveway and walks (2-car, up to 5 in.)',matches:['Driveway and walks'],method:'flat',minutes:60,flatCents:7000,includes:'Clear drive, front walk and steps.',watch:'Over 5 in. or drifted: add 50%.'},
+  {id:'snow-drive-walks',name:'Driveway and walks (2-car, up to 5 in.)',matches:['Driveway and walks'],method:'flat',minutes:60,flatCents:7000,includes:'Clear drive, front walk and steps.',watch:'Over 5 in., drifted or packed: talk price with the customer before starting.'},
   {id:'snow-drive',name:'Driveway only (2-car, up to 5 in.)',matches:['Residential driveway'],method:'flat',minutes:45,flatCents:6000,includes:'Clear the driveway apron to garage.'},
   {id:'snow-walks',name:'Sidewalks and walkways',matches:['Sidewalks and walkways'],method:'flat',minutes:30,flatCents:4000,includes:'Public walk, front walk and steps.'},
   {id:'snow-entry',name:'Accessible entry (ramp, steps, landing)',matches:['Accessible entry'],method:'flat',minutes:30,flatCents:4000,includes:'Clear and treat with customer-supplied ice melt.'},
