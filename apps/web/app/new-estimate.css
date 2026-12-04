@@ -67,3 +67,7 @@
 .ne-backdrop{--ink:#10283c;--navy:#10283c;--paper:#f8f6ef;--line:#d6dfd7;--green:#315842;color:#10283c}
 .ne-backdrop .ne-total,.ne-backdrop .ne-total span,.ne-backdrop .ne-total strong{color:#10283c}
 .ne-backdrop .ne-foot-actions button:first-child{background:#fff!important;color:#10283c!important;border:2px solid #10283c!important}.ne-backdrop .ne-foot-actions button:first-child:disabled{color:#7b8a92!important;border-color:#c9d3ce!important}
+/* iPhone: the workspace shrinks the root font to 90%, so fields fell under 16px and Safari zoomed and jumped on every tap,
+   leaving the price box off screen. Every field in the sheet stays at 16px and accepts text selection. */
+.ne-backdrop input:not([type=checkbox]):not([type=radio]),.ne-backdrop textarea,.ne-backdrop select{font-size:16px!important;-webkit-user-select:text;user-select:text}
+.ne-backdrop .ne-line-price{min-height:48px;cursor:text;touch-action:manipulation}.ne-backdrop .ne-line-price input{font-size:17px!important;-webkit-appearance:none;appearance:none;pointer-events:auto}

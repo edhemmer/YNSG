@@ -148,7 +148,7 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
     <section className="ne-card" aria-labelledby="ne-services"><h3 id="ne-services">Services</h3>
      {lines.length>0&&<ul className="ne-lines">{lines.map((l,i)=><li key={l.key} className={problems['line-'+l.key]?'is-bad':undefined}>
       <label className="ne-line-desc"><span className="sr-only">Description</span><input value={l.description} maxLength={200} placeholder="What you’ll do" onChange={e=>update(l.key,{description:e.target.value})}/></label>
-      <label className="ne-line-price"><span className="sr-only">Price</span><span aria-hidden="true">$</span><input value={l.price} inputMode="decimal" placeholder="0.00" onChange={e=>update(l.key,{price:e.target.value})} onBlur={()=>{const c=priced[i];if(c!==null&&c!==undefined)update(l.key,{price:dollars(c)});}}/></label>
+      <label className="ne-line-price"><span className="sr-only">Price</span><span aria-hidden="true">$</span><input type="text" value={l.price} inputMode="decimal" autoComplete="off" enterKeyHint="done" placeholder="0.00" onFocus={e=>e.currentTarget.select()} onChange={e=>update(l.key,{price:e.target.value})} onBlur={()=>{const c=priced[i];if(c!==null&&c!==undefined)update(l.key,{price:dollars(c)});}}/></label>
       <button type="button" className="ne-remove" aria-label={'Remove '+(l.description||'item')} onClick={()=>setLines(ls=>ls.filter(x=>x.key!==l.key))}>×</button>
       {l.service&&<small>{serviceLabel(l.service)}{l.method==='hourly'?' · billed on actual time':''}</small>}
       {problems['line-'+l.key]&&<em>{problems['line-'+l.key]}</em>}
