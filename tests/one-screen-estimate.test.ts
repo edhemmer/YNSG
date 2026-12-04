@@ -24,3 +24,11 @@ test('estimate sheet is one screen: client, services, total, folded terms, save 
  for(const text of ['+ New client','+ Add service','Total','Title, terms and payment','Send estimate','Save'])assert.ok(ui.includes(text),text);
  assert.doesNotMatch(ui,/type="date"|type="time"|datetime-local/,'no date or time fields');
 });
+test('an estimate from a request starts with its client and priced menu items; prices stay editable',()=>{
+ const ui=readFileSync(new URL('../apps/web/app/new-estimate.tsx',import.meta.url),'utf8');
+ assert.match(ui,/fromRequest/);assert.match(ui,/<input value=\{l\.price\} inputMode="decimal"/,'every line has an editable price');
+ const flow=readFileSync(new URL('../apps/web/app/service-workflow.tsx',import.meta.url),'utf8');
+ assert.match(flow,/>Create estimate<\/button>/);assert.doesNotMatch(flow,/<EstimateDetails /,'old estimate fields are gone from the request');
+ assert.ok(estimateNewInput.safeParse({...base,serviceId:undefined,requestId:crypto.randomUUID(),revision:3}).success,'request estimate needs no service id');
+ assert.equal(estimateNewInput.safeParse({...base,serviceId:undefined,requestId:crypto.randomUUID()}).success,false,'needs the request revision');
+});

@@ -601,6 +601,11 @@
    "file": "20261202030000_snow_watch.sql",
    "name": "snow_watch",
    "status": "not_applied_to_connected_supabase"
+  },
+  {
+   "file": "20261203120000_estimate_from_request.sql",
+   "name": "estimate_from_request",
+   "status": "not_applied_to_connected_supabase"
   }
  ]
 }

@@ -28,6 +28,17 @@ select pg_temp.assert_true((select count(*)=0 from public.outbox x join one_scre
 select pg_temp.assert_true((select total_cents=4000 and recipient='snowy@example.invalid' from public.estimate_documents d join one_screen o on o.k='existing' and d.quote_id=(o.r->>'quote')::uuid),'saved estimate keeps its document for sending later');
 select pg_temp.assert_true((select q.status='sent' and r.status='quoted' from public.quotes q join public.service_requests r on r.organization_id=q.organization_id and r.id=q.request_id join one_screen o on o.k='new' and q.id=(o.r->>'quote')::uuid),'request moves to quoted with an open estimate');
 select pg_temp.assert_true(jsonb_array_length(public.estimate_clients('20000000-0000-4000-8000-000000000001','555-0100'))=1 and public.estimate_clients('20000000-0000-4000-8000-000000000001','snowy')->0->>'street'='1 Test St','client search by phone or name returns address');
+create temporary table from_req(r jsonb) on commit drop;
+insert into from_req select public.create_owner_request('20000000-0000-4000-8000-000000000001',jsonb_build_object('name','Website Neighbor','phone','815-555-0199','email','web@example.invalid','street','5 Oak Ln','city','Sycamore','state','IL','postalCode','60178','serviceId',(select id from public.catalog_services where organization_id='20000000-0000-4000-8000-000000000001' limit 1),'description','Snow clearing estimate requested'),'from-request-owner-key-01');
+do $$declare req uuid:=(select (r->>'id')::uuid from from_req);rev int:=(select revision from public.service_requests where id=(select (r->>'id')::uuid from from_req));a jsonb;
+ doc jsonb:='{"title":"Snow Clearing Estimate","services":["Snow Clearing"],"lines":[{"description":"Driveway and walks, per visit","cents":6500}],"conditions":"","paymentTerms":"","validDays":30}';
+begin
+ begin perform public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('requestId',req,'revision',rev+5,'minutes',30,'document',doc,'send',false),'from-request-key-stale-01');raise exception 'TEST FAILED stale';exception when raise_exception then if sqlerrm<>'STALE_REVISION' then raise;end if;end;
+ a:=public.create_estimate('20000000-0000-4000-8000-000000000001',jsonb_build_object('requestId',req,'revision',rev,'minutes',30,'document',doc,'send',true),'from-request-key-000001');
+ perform pg_temp.assert_true((a->>'request')::uuid=req and (a->>'sent')::boolean and a->>'recipient'='web@example.invalid','estimate from a request reuses it and sends to its email');
+end$$;
+select pg_temp.assert_true((select count(*)=1 from public.service_requests where original_submission->>'name'='Website Neighbor'),'no second request is created');
+select pg_temp.assert_true((select v.labor_cents=6500 from public.quotes q join public.quote_versions v on v.quote_id=q.id and v.version=q.current_version where q.request_id=(select (r->>'id')::uuid from from_req)),'the edited price is the quote total');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000002","session_id":"10000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
 do $$begin begin perform public.estimate_clients('20000000-0000-4000-8000-000000000001','');raise exception 'TEST FAILED cross tenant';exception when insufficient_privilege then null;end;end$$;
 reset role;
