@@ -45,7 +45,8 @@ do $p$ declare org uuid:='20000000-0000-4000-8000-000000000001'; r jsonb; n inte
 
  -- Batches: a Wednesday 10am Central at least three weeks out, so every queued row is due.
  v_now:=private.marketing_slot(now()+interval '21 days',10);
- while extract(dow from v_now at time zone 'America/Chicago') not between 2 and 4 loop v_now:=v_now+interval '1 day'; end loop;
+ -- Tue-Thu early in a month, so the Sunday checked below stays in the same month (otherwise this month's newsletter is correctly retired as stale).
+ while extract(dow from v_now at time zone 'America/Chicago') not between 2 and 4 or extract(day from v_now at time zone 'America/Chicago')>20 loop v_now:=v_now+interval '1 day'; end loop;
  v_month:=to_char(v_now at time zone 'America/Chicago','YYYY-MM');
  select id into a from public.marketing_contacts where email='optin@example.invalid';
  select id into b from public.marketing_contacts where email='linked@example.invalid';
