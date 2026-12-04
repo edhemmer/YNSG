@@ -564,6 +564,16 @@
    "file": "20261202120000_website_only_request_receipt.sql",
    "historyVersion": "20261202114659",
    "name": "website_only_request_receipt"
+  },
+  {
+   "file": "20261202030000_snow_watch.sql",
+   "historyVersion": "20261204005233",
+   "name": "snow_watch"
+  },
+  {
+   "file": "20261203120000_estimate_from_request.sql",
+   "historyVersion": "20261204005303",
+   "name": "estimate_from_request"
   }
  ],
  "supabaseOnlyHistoricalMigrations": [
@@ -596,16 +606,5 @@
    "historyVersion": "20261005123109"
   }
  ],
- "pendingUnappliedMigrations": [
-  {
-   "file": "20261202030000_snow_watch.sql",
-   "name": "snow_watch",
-   "status": "not_applied_to_connected_supabase"
-  },
-  {
-   "file": "20261203120000_estimate_from_request.sql",
-   "name": "estimate_from_request",
-   "status": "not_applied_to_connected_supabase"
-  }
- ]
+ "pendingUnappliedMigrations": []
 }
