@@ -44,11 +44,11 @@ export function estimateMessage(d:EstimateEmailInput){
   +emailButton('Review & approve estimate',d.url)
   +(items.length?list('Good to know',items):'')
   +(d.paymentTerms?`<div style="margin:26px 0 0">${label('Payment','#315842')}<p style="margin:0;font-size:16px;line-height:1.5">${emailEscape(d.paymentTerms)}</p></div>`:'')
-  +`<p style="margin:26px 0 0;font-size:17px;line-height:1.55">Questions or changes? Just ${emailEscape(reach)}. We’d rather do it right than do it cheap.</p>`,d.identity);
+  +`<p style="margin:26px 0 0;font-size:17px;line-height:1.55">Questions or changes? Just ${emailEscape(reach)}.</p>`,d.identity);
  const text=emailSignedText([`Hi ${first},`,'Thank you for the opportunity to earn your business. Your estimate is below.',`${d.title} (Estimate ${d.number})`,...(multi?[`Services: ${d.services.join(', ')}`]:[]),
   `Prepared for ${d.name}${d.address?`, ${d.address}`:''}`,`Good through ${until}`,...d.lines.map(l=>priced?`${l.description}: ${money(l.cents!)}`:`- ${l.description}`),`Estimate total: ${money(d.totalCents)}`,
   `Review and approve your estimate: ${d.url}`,...(d.conditions?['Good to know:',d.conditions]:[]),...(d.paymentTerms?['Payment:',d.paymentTerms]:[]),
-  `Questions or changes? Just ${reach}. We’d rather do it right than do it cheap.`].join('\n\n'),d.identity);
+  `Questions or changes? Just ${reach}.`].join('\n\n'),d.identity);
  return {to:d.recipient,subject:`${d.title} from ${d.company}`,body:text,html};
 }
 
