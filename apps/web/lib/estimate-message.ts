@@ -29,24 +29,26 @@ export function estimateMessage(d:EstimateEmailInput){
  const ink='#10283c',muted='#5a6b75',rule='#e6e1d4';
  const label=(t:string,color=muted)=>`<p class="mail-label" style="margin:0 0 6px;font-size:13px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:${color}">${emailEscape(t)}</p>`;
  // Header: what it is and what it costs, readable at a glance.
- const header=`<div style="margin:0 0 24px;padding:24px 20px;background:${ink};border-radius:14px;text-align:center;color:#ffffff"><p style="margin:0 0 8px;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:#edd9a3;font-weight:bold">${emailEscape(d.title)}</p><p style="margin:0;font-size:40px;line-height:1.1;font-weight:bold;color:#ffffff">${emailEscape(money(d.totalCents))}</p>${perVisit?`<p style="margin:6px 0 0;font-size:17px;color:#ffffff">per visit</p>`:''}${multi?`<p style="margin:10px 0 0;font-size:16px;line-height:1.5;color:#dbe3e9">${emailEscape(d.services.join(' · '))}</p>`:''}<p style="margin:10px 0 0;font-size:14px;color:#c9d4dc">Estimate ${emailEscape(d.number)}</p></div>`;
+ const header=`<div style="margin:0 0 24px;padding:24px 20px;background:${ink};border-radius:14px;text-align:center;color:#ffffff"><p style="margin:0 0 8px;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:#edd9a3;font-weight:bold">Estimate total</p><p style="margin:0;font-size:40px;line-height:1.1;font-weight:bold;color:#ffffff">${emailEscape(money(d.totalCents))}</p>${perVisit?`<p style="margin:6px 0 0;font-size:17px;color:#ffffff">per visit</p>`:''}${multi?`<p style="margin:10px 0 0;font-size:16px;line-height:1.5;color:#dbe3e9">${emailEscape(d.services.join(' · '))}</p>`:''}<p style="margin:10px 0 0;font-size:14px;color:#c9d4dc">Estimate ${emailEscape(d.number)}</p></div>`;
  const facts=`<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 26px"><tr><td style="padding:0 0 14px;border-bottom:1px solid ${rule}">${label('Prepared for')}<p style="margin:0;font-size:17px;line-height:1.45;font-weight:bold">${emailEscape(d.name)}</p>${d.address?`<p style="margin:2px 0 0;font-size:16px;line-height:1.45">${emailEscape(d.address)}</p>`:''}</td></tr><tr><td style="padding:14px 0 0">${label('Good through')}<p style="margin:0;font-size:17px;font-weight:bold">${emailEscape(until)}</p></td></tr></table>`;
  const lineRow=(desc:string,value:string)=>`<tr><td style="padding:14px 0;border-bottom:1px solid ${rule};font-size:17px;line-height:1.45">${emailEscape(desc)}</td><td style="padding:14px 0 14px 12px;border-bottom:1px solid ${rule};text-align:right;white-space:nowrap;font-size:17px">${emailEscape(value)}</td></tr>`;
  const table=`${label('The work')}<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 4px;border-top:2px solid ${ink}">${d.lines.map(l=>lineRow(l.description,priced?money(l.cents!):'')).join('')}<tr><td style="padding:16px 0 0;font-size:19px;font-weight:bold">Total</td><td style="padding:16px 0 0 12px;text-align:right;font-size:19px;font-weight:bold;white-space:nowrap">${emailEscape(money(d.totalCents))}</td></tr></table>`;
  // Conditions as real, spaced bullets instead of one block of text.
  const items=d.conditions.split(/\n+/).map(l=>l.replace(/^\s*[•\-*]\s*/,'').trim()).filter(Boolean);
  const list=(title:string,lines:string[])=>`<div style="margin:30px 0 0">${label(title,'#315842')}<table role="presentation" width="100%" style="border-collapse:collapse">${lines.map(l=>`<tr><td width="18" style="width:18px;padding:0 0 14px;vertical-align:top;font-size:17px;line-height:1.5;color:#c6a35b;font-weight:bold">•</td><td style="padding:0 0 14px;font-size:16px;line-height:1.5">${emailEscape(l)}</td></tr>`).join('')}</table></div>`;
- const html=emailLayout(d.company,'Your estimate',`Your ${d.title.toLowerCase()} from ${d.company}: ${money(d.totalCents)}`,
-  `<p style="margin:0 0 14px;font-size:17px">Hi ${emailEscape(first)},</p><p style="margin:0 0 24px;font-size:17px;line-height:1.55">Thanks for asking us to take a look. Here’s your estimate. If it looks good, tap the green button to approve it.</p>`
+ const phone=(d.identity as {phone?:string}|undefined)?.phone;
+ const reach=phone?`reply to this email or call ${phone}`:'reply to this email';
+ const html=emailLayout(d.company,d.title,`Your ${d.title.toLowerCase()} from ${d.company}: ${money(d.totalCents)}`,
+  `<p style="margin:0 0 14px;font-size:17px">Hi ${emailEscape(first)},</p><p style="margin:0 0 24px;font-size:17px;line-height:1.55">Thank you for the opportunity to earn your business. Your estimate is below. You can review and approve it online in one step.</p>`
   +header+facts+table
   +emailButton('Review & approve estimate',d.url)
   +(items.length?list('Good to know',items):'')
-  +(d.paymentTerms?list('Payment',[d.paymentTerms]):'')
-  +`<p style="margin:26px 0 0;font-size:17px;line-height:1.55">Questions or changes? Just reply to this email or give us a call. We’d rather do it right than do it cheap.</p>`,d.identity);
- const text=emailSignedText([`Hi ${first},`,'Thank you for asking us to take a look. Your estimate is below.',`${d.title} (Estimate ${d.number})`,...(multi?[`Services: ${d.services.join(', ')}`]:[]),
-  `Prepared for ${d.name}${d.address?`, ${d.address}`:''}`,`Valid through ${until}`,...d.lines.map(l=>priced?`${l.description}: ${money(l.cents!)}`:`- ${l.description}`),`Estimate total: ${money(d.totalCents)}`,
-  `Review and approve your estimate: ${d.url}`,...(d.conditions?['Conditions:',d.conditions]:[]),...(d.paymentTerms?['Payment:',d.paymentTerms]:[]),
-  'Questions or changes? Just reply to this email or give us a call.'].join('\n\n'),d.identity);
+  +(d.paymentTerms?`<div style="margin:26px 0 0">${label('Payment','#315842')}<p style="margin:0;font-size:16px;line-height:1.5">${emailEscape(d.paymentTerms)}</p></div>`:'')
+  +`<p style="margin:26px 0 0;font-size:17px;line-height:1.55">Questions or changes? Just ${emailEscape(reach)}.</p>`,d.identity);
+ const text=emailSignedText([`Hi ${first},`,'Thank you for the opportunity to earn your business. Your estimate is below.',`${d.title} (Estimate ${d.number})`,...(multi?[`Services: ${d.services.join(', ')}`]:[]),
+  `Prepared for ${d.name}${d.address?`, ${d.address}`:''}`,`Good through ${until}`,...d.lines.map(l=>priced?`${l.description}: ${money(l.cents!)}`:`- ${l.description}`),`Estimate total: ${money(d.totalCents)}`,
+  `Review and approve your estimate: ${d.url}`,...(d.conditions?['Good to know:',d.conditions]:[]),...(d.paymentTerms?['Payment:',d.paymentTerms]:[]),
+  `Questions or changes? Just ${reach}.`].join('\n\n'),d.identity);
  return {to:d.recipient,subject:`${d.title} from ${d.company}`,body:text,html};
 }
 
