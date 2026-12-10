@@ -49,11 +49,11 @@ test('estimate email is branded, escaped, and carries the private approval link 
  const m=estimateMessage({company:'Synthetic Co',recipient:'a@example.invalid',name:'Pat <b>Doe</b>',address:'1 Test St, DeKalb',title:'Multi-Service Estimate',services:['Snow Clearing','Lawn Care'],
   lines:[{description:'Driveway',cents:7000},{description:'Mow',cents:4000}],totalCents:11000,conditions:'• One',paymentTerms:'Zelle or cash.',validUntil:'2026-12-31T12:00:00Z',number:'ABC123-1',url});
  assert.equal(m.subject,'Multi-Service Estimate from Synthetic Co');
- assert.match(m.html,/Snow Clearing · Lawn Care/);assert.match(m.html,/\$110\.00/);assert.match(m.html,/>Accept estimate</);assert.match(m.html,/class="mail-button" href="[^"]*#token=[^"]*&amp;action=accept"/);assert.match(m.html,/class="mail-text-link" href="[^"]*&amp;action=decline"[^>]*>Decline this estimate</);
+ assert.match(m.html,/Snow Clearing, Lawn Care/);assert.match(m.html,/\$110\.00/);assert.match(m.html,/>Accept estimate</);assert.match(m.html,/class="mail-button" href="[^"]*#token=[^"]*&amp;action=accept"/);assert.match(m.html,/class="mail-text-link" href="[^"]*&amp;action=decline"[^>]*>Decline this estimate</);
  assert.ok(m.html.indexOf('Accept estimate')<m.html.indexOf('Decline this estimate'));assert.match(m.body,/Accept your estimate: .*action=accept/);assert.match(m.body,/Decline it here: .*action=decline/);
  assert.doesNotMatch(m.html,/<b>Doe<\/b>/);assert.match(m.body,/Estimate total: \$110\.00/);
  const single=estimateMessage({company:'Synthetic Co',recipient:'a@example.invalid',name:'Pat',address:'',title:'Snow Clearing Estimate',services:['Snow Clearing'],lines:[{description:'Driveway',cents:null}],totalCents:7000,conditions:'',paymentTerms:'',validUntil:'2026-12-31T12:00:00Z',number:'X-1',url});
- assert.doesNotMatch(single.html,/ · Lawn/);assert.doesNotMatch(single.html,/>Conditions</);
+ assert.doesNotMatch(single.html,/, Lawn/);assert.doesNotMatch(single.html,/>Conditions</);
  const owner=estimateApprovedMessage({company:'Synthetic Co',to:'owner@example.invalid',name:'Pat',address:'1 Test St',title:'Snow Clearing Estimate',totalCents:7000,signer:'Pat Doe',ownerUrl:'https://app.example.invalid/owner?request=x'});
  assert.equal(owner.subject,'Estimate approved: Pat');assert.match(owner.body,/Typed name: Pat Doe/);
  const landlord=estimateMessage({company:'Synthetic Co',recipient:'l@example.invalid',name:'Pat Landlord',address:'1 Rental St, DeKalb, IL',mailingAddress:'9 Owner Ct, St. Charles, IL 60174',title:'Lawn Care Estimate',services:['Lawn Care'],lines:[{description:'Mow',cents:8500}],totalCents:8500,conditions:'',paymentTerms:'',validUntil:'2026-12-31T12:00:00Z',number:'L-1',url});

@@ -10,3 +10,4 @@ export function emailIdentity(settings: {brand?: EmailIdentity} | null | undefin
 export function emailSignedText(text: string, identity?: EmailIdentity): string;
 export function emailLayout(company: string, title: string, preview: string, content: string, identity?: EmailIdentity): string;
 export function emailTextLink(lead: string, label: string, url: string): string;
+export function emailHeading(title: string): string;

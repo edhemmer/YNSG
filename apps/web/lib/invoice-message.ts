@@ -1,4 +1,4 @@
-import {emailLayout,emailButton,emailSignedText,type EmailIdentity} from '../../../lib/email-layout.js';
+import {emailLayout,emailButton,emailHeading,emailSignedText,type EmailIdentity} from '../../../lib/email-layout.js';
 import type {InvoiceDocument} from './invoice-document.js';
 const escape=(value:string)=>value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -6,34 +6,35 @@ export function invoiceMessage(d:InvoiceDocument,identity?:EmailIdentity,options
  const payUrl=d.balanceCents>0&&options.payUrl&&/^https:\/\//.test(options.payUrl)?options.payUrl:null;
  if(!d.recipient)throw Error('INVOICE_CUSTOMER_DETAILS_REQUIRED');
  const customer=d.recipient;
- const address=[customer.street,customer.city,customer.region,customer.postalCode].filter(Boolean).join(', ');
+ const address=[customer.street,customer.city,[customer.region,customer.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
  const issued=new Date(d.issuedAt).toLocaleDateString('en-US',{timeZone:d.timezone});
  const text=[`Hi ${customer.name},`,'Thank you for choosing us. Your invoice is below, with a printable PDF attached for your records.',`Invoice ${d.number}`,`Issued ${issued}`,...(d.dueDate?[`Payment due: ${d.dueDate}`]:[]),`Customer: ${customer.name}`,...(customer.mailing?[`Bill to: ${customer.mailing}`,`Service location: ${address}`]:[`Service address: ${address}`]),`Email: ${customer.email}`,`Phone: ${customer.phone}`,...d.lines.map(l=>`${l.description}: ${l.chargedCents?money(l.chargedCents):'No charge'}`),`Subtotal: ${money(d.subtotalCents??d.totalCents)}`,...(d.taxComponents?.length?d.taxComponents.map(c=>`${c.label} (${c.ratePpm/10000}%): ${money(c.taxCents)}`):[`Sales tax: ${money(d.taxCents??0)}`]),`Invoice total: ${money(d.totalCents)}`,`Credits after corrections: ${money(d.creditCents||0)}`,...(d.credits||[]).map(c=>`${c.reversesId?'Credit correction':'Credit'} ${money(c.totalCents)}: ${c.reason}`),`Payments received: ${money(d.paidCents)}`,`Remaining balance: ${money(d.balanceCents)}`,...(payUrl?[`Pay online: ${payUrl}`]:[]),'Invoice terms:',d.terms,'Reply to this email if you have a question.'].join('\n\n');
- const ink='#10283c',gold='#c6a35b',rule='#ece6d6';
+ const ink='#10283c',muted='#5d6b74',rule='#e4e0d6';
  const status=d.balanceCents>0?(d.paidCents>0||(d.creditCents||0)>0?'Partially paid':'Payment due'):'Paid in full';
- const label=(t:string,color='#8a6d2f')=>`<p class="mail-label" style="margin:0 0 6px;font-size:12px;font-weight:normal;letter-spacing:1.5px;text-transform:uppercase;color:${color}">${escape(t)}</p>`;
- const chip=(title:string,body:string,width='50%')=>`<td class="mail-detail" width="${width}" style="width:${width};padding:14px 16px;vertical-align:top;background-color:#faf8f2;background-image:linear-gradient(180deg,#fbf9f3,#f5f1e5);border:1px solid #ebe4d1;border-top:3px solid ${gold};border-radius:12px">${label(title)}${body}</td>`;
- const gap=`<td width="12" style="width:12px;font-size:0">&nbsp;</td>`;
- const lines2=(...v:string[])=>v.filter(x=>x&&x.trim()).map((x,k)=>`<p style="margin:${k?'3px':'0'} 0 0;font-size:${k?'15px':'17px'};line-height:1.45;${k?'':'font-weight:normal;'}">${escape(x)}</p>`).join('');
- const plain=(x:string)=>`<p style="margin:0;font-size:16px;line-height:1.45">${escape(x)}</p>`;
- // Hero: what is owed right now.
- const hero=`<table role="presentation" width="100%" style="margin:0 0 22px;border-collapse:separate;border-spacing:0"><tr><td style="padding:6px;border-radius:18px;background-color:${ink};background-image:linear-gradient(135deg,#10283c 0%,#183c52 60%,#22495f 100%);box-shadow:0 12px 26px rgba(16,40,60,.28)"><table role="presentation" width="100%" style="border-collapse:separate;border-spacing:0;border:1px solid rgba(198,163,91,.55);border-radius:13px"><tr><td style="padding:22px 18px;text-align:center;color:#ffffff"><p style="margin:0 0 10px"><span style="display:inline-block;padding:5px 14px;border-radius:999px;background:${d.balanceCents>0?gold:'#3f7557'};color:${d.balanceCents>0?ink:'#ffffff'};font-size:12px;font-weight:normal;letter-spacing:1.6px;text-transform:uppercase">${escape(status)}</span></p><p style="margin:0 0 8px;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#edd9a3;font-weight:normal">${d.balanceCents>0?'Amount due':'Balance'}</p><p style="margin:0;font-size:44px;line-height:1.05;font-weight:bold;color:#ffffff">${escape(money(d.balanceCents))}</p><p style="margin:12px 0 0;font-size:13px;letter-spacing:.5px;color:#c9d4dc">Invoice ${escape(String(d.number))} · Issued ${escape(issued)}${d.dueDate?` · Due ${escape(d.dueDate)}`:''}</p></td></tr></table></td></tr></table>`;
- const who=`<table role="presentation" width="100%" style="border-collapse:separate;border-spacing:0;margin:0 0 24px"><tr>${customer.mailing?chip('Bill to',lines2(customer.name,customer.mailing,customer.email,customer.phone))+gap+chip('Service location',plain(address)):chip('Billed to · Service address',lines2(customer.name,address,customer.email,customer.phone),'100%')}</tr></table>`;
- const row=(desc:string,value:string,k:number)=>`<tr><td class="mail-row" style="padding:14px 16px;background:${k%2?'#faf8f2':'#ffffff'};border-bottom:1px solid ${rule};font-size:17px;line-height:1.45;white-space:pre-wrap">${escape(desc)}</td><td class="mail-row" style="padding:14px 16px 14px 8px;background:${k%2?'#faf8f2':'#ffffff'};border-bottom:1px solid ${rule};text-align:right;white-space:nowrap;font-size:17px">${escape(value)}</td></tr>`;
- const sum=(t:string,v:string,strong=false)=>`<tr><td style="padding:9px 16px;font-size:${strong?'17px':'15px'};${strong?'font-weight:normal;':''}color:${ink}">${escape(t)}</td><td style="padding:9px 16px 9px 8px;text-align:right;white-space:nowrap;font-size:${strong?'17px':'15px'};${strong?'font-weight:normal;':''}color:${ink}">${escape(v)}</td></tr>`;
- const strip=(t:string,align='left')=>`<td class="mail-strip" style="padding:11px ${align==='left'?'16px':'16px 11px 8px'};background:${ink};border-bottom:3px solid ${gold};text-align:${align}"><p style="margin:0;font-size:12px;font-weight:normal;letter-spacing:1.6px;text-transform:uppercase;color:#edd9a3">${t}</p></td>`;
- const work=`<table role="presentation" width="100%" style="border-collapse:separate;border-spacing:0;margin:0 0 6px;border:1px solid #e3ddcc;border-radius:14px;overflow:hidden"><tr>${strip('Work completed')}${strip('Amount','right')}</tr>${d.lines.map((l,k)=>row(l.description,l.chargedCents?money(l.chargedCents):'No charge',k)).join('')}<tr><td colspan="2" style="padding:6px 0;background:#ffffff;font-size:0;line-height:0">&nbsp;</td></tr>`
-  +sum('Subtotal',money(d.subtotalCents??d.totalCents))
-  +(d.taxComponents?.length?d.taxComponents.map(c=>sum(`${c.label} (${c.ratePpm/10000}%)`,money(c.taxCents))).join(''):(d.taxCents?sum('Sales tax',money(d.taxCents)):''))
-  +sum('Invoice total',money(d.totalCents),true)
-  +((d.creditCents||0)>0?sum('Credits after corrections','−'+money(d.creditCents||0))+(d.credits||[]).map(c=>sum(`${c.reversesId?'Credit correction':'Credit'}: ${c.reason}`,money(c.totalCents))).join(''):'')
-  +(d.paidCents>0?sum('Payments received','−'+money(d.paidCents)):'')
-  +`<tr><td style="padding:16px;background-color:#fbf3df;background-image:linear-gradient(90deg,#fbf3df,#f6e7c2);font-size:19px;font-weight:normal;color:${ink}">Remaining balance</td><td style="padding:16px 16px 16px 8px;background-color:#f6e7c2;text-align:right;font-size:20px;font-weight:bold;white-space:nowrap;color:${ink}">${escape(money(d.balanceCents))}</td></tr></table>`;
+ const detail=(label:string,value:string)=>`<tr><td class="mail-row mail-muted" width="38%" style="width:38%;padding:10px 12px 10px 0;border-bottom:1px solid ${rule};font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:${muted}">${escape(label)}</td><td class="mail-row" style="padding:10px 0;border-bottom:1px solid ${rule};font-size:16px;line-height:1.5">${value}</td></tr>`;
+ const contact=[customer.email,customer.phone].filter(x=>x&&x.trim()).map(escape).join('<br>');
+ const details=`<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 28px;border-top:1px solid ${rule}">`
+  +detail('Invoice',escape(String(d.number)))
+  +detail('Issued',escape(issued)+(d.dueDate?` · Due ${escape(d.dueDate)}`:''))
+  +detail('Status',escape(status))
+  +detail(customer.mailing?'Bill to':'Billed to',escape(customer.name)+'<br>'+escape(customer.mailing||address)+(contact?'<br>'+contact:''))
+  +detail(customer.mailing?'Service location':'Service address',escape(address))+`</table>`;
+ const th=(t:string,right=false)=>`<td class="mail-muted" style="padding:0 ${right?'0':'12px'} 8px ${right?'12px':'0'};border-bottom:1px solid ${ink};font-size:12px;letter-spacing:1px;text-transform:uppercase;color:${muted};${right?'text-align:right;':''}">${t}</td>`;
+ const row=(desc:string,value:string)=>`<tr><td class="mail-row" style="padding:14px 12px 14px 0;border-bottom:1px solid ${rule};font-size:16px;line-height:1.5;white-space:pre-wrap">${escape(desc)}</td><td class="mail-row" style="padding:14px 0 14px 12px;border-bottom:1px solid ${rule};text-align:right;white-space:nowrap;font-size:16px">${escape(value)}</td></tr>`;
+ const sum=(t:string,v:string)=>`<tr><td style="padding:8px 12px 0 0;font-size:15px;color:${muted}">${escape(t)}</td><td style="padding:8px 0 0 12px;text-align:right;white-space:nowrap;font-size:15px;color:${muted}">${escape(v)}</td></tr>`;
+ const extra=Boolean(d.taxCents)||Boolean(d.taxComponents?.length)||d.paidCents>0||(d.creditCents||0)>0;
+ const work=`<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 4px"><tr>${th('Description')}${th('Amount',true)}</tr>${d.lines.map(l=>row(l.description,l.chargedCents?money(l.chargedCents):'No charge')).join('')}`
+  +(extra?sum('Subtotal',money(d.subtotalCents??d.totalCents))
+   +(d.taxComponents?.length?d.taxComponents.map(c=>sum(`${c.label} (${c.ratePpm/10000}%)`,money(c.taxCents))).join(''):(d.taxCents?sum('Sales tax',money(d.taxCents)):''))
+   +sum('Invoice total',money(d.totalCents))
+   +((d.creditCents||0)>0?sum('Credits after corrections','−'+money(d.creditCents||0))+(d.credits||[]).map(c=>sum(`${c.reversesId?'Credit correction':'Credit'}: ${c.reason}`,money(c.totalCents))).join(''):'')
+   +(d.paidCents>0?sum('Payments received','−'+money(d.paidCents)):''):'')
+  +`<tr><td style="padding:14px 12px 0 0;font-size:16px">${d.balanceCents>0?'Balance due':'Balance'}</td><td style="padding:14px 0 0 12px;text-align:right;white-space:nowrap;font-size:17px;font-weight:bold;color:${ink}">${escape(money(d.balanceCents))}</td></tr></table>`;
  const pay=payUrl?emailButton(`Pay ${money(d.balanceCents)} now`,payUrl):'';
- const terms=`<table role="presentation" width="100%" class="mail-detail" style="margin:${payUrl?'0':'24px'} 0 0;border-collapse:separate;border-spacing:0;background:#fdf8ec;border:1px solid #f1e6c8;border-left:5px solid ${gold};border-radius:12px"><tr><td style="padding:16px 20px">${label('Payment terms')}<p style="margin:0;font-size:16px;line-height:1.55;white-space:pre-wrap">${escape(d.terms)}</p></td></tr></table>`;
+ const terms=`<div style="margin:24px 0 0">${emailHeading('Payment terms')}<p style="margin:0;font-size:15px;line-height:1.55;white-space:pre-wrap">${escape(d.terms)}</p></div>`;
  const html=emailLayout(d.businessName, `Invoice ${d.number}`, `Your invoice from ${d.businessName}: ${money(d.balanceCents)} ${d.balanceCents>0?'due':'balance'}`,
-  `<p style="margin:0 0 14px;font-size:17px">Hi ${escape(customer.name.trim().split(/\s+/)[0]||customer.name)},</p><p style="margin:0 0 24px;font-size:17px;line-height:1.6">Thank you for choosing us. Your invoice is below, and a printable PDF is attached for your records.</p>`
-  +hero+who+work+pay+terms
-  +`<p style="margin:26px 0 0;font-size:17px;line-height:1.55">Questions about anything on your invoice? Just reply to this email or call. Thank you for supporting a local neighborhood business!</p>`,identity);
+  `<p style="margin:0 0 14px">Hi ${escape(customer.name.trim().split(/\s+/)[0]||customer.name)},</p><p style="margin:0 0 26px">Thank you for choosing us. Your invoice is below, and a printable PDF is attached for your records.</p>`
+  +details+work+pay+terms
+  +`<p style="margin:26px 0 0">Questions about anything on your invoice? Just reply to this email or call. Thank you for supporting a local business.</p>`,identity);
  return {to:customer.email,subject:`${d.businessName} — Invoice ${d.number}`,body:emailSignedText(text,identity),html};
 }

@@ -63,3 +63,27 @@
 @media print{.estimate-page{background:#fff;padding:0}.estimate-sheet{box-shadow:none;border:0;padding:0;max-width:none}.estimate-print,.estimate-actions,.estimate-approve form label,.estimate-decline-row,.skip{display:none!important}.estimate-banner,.estimate-topbar,.estimate-lines thead th,.estimate-lines tfoot td,.estimate-lines tfoot th,.estimate-meta div{print-color-adjust:exact;-webkit-print-color-adjust:exact}.estimate-block,.estimate-lines{break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){.estimate-approve{scroll-margin-top:0}}
 .estimate-lines tfoot th{font-weight:500}
+
+/* Quiet, professional look (matches the emails): white paper, thin lines, no heavy blocks. */
+.estimate-page{background:#f4f3ef}
+.estimate-sheet{box-shadow:none;border:1px solid #e4e0d6;border-radius:8px;padding-top:6px}
+.estimate-topbar{display:none}
+.estimate-banner{margin:22px 0 18px;padding:0 0 16px;background:none;color:#10283c;text-align:left;border-radius:0;box-shadow:none;border-bottom:1px solid #e4e0d6}
+.estimate-banner::before,.estimate-banner::after{display:none}
+.estimate-banner h1,.estimate-banner h1.estimate-total{font-size:1.6rem;color:#10283c;text-shadow:none}
+.estimate-banner h1.estimate-total span{display:inline;font-size:1rem;color:#5d6b74}
+.estimate-number{margin:0 0 4px;color:#5d6b74;letter-spacing:.1em}
+.estimate-id,.estimate-services{color:#5d6b74;margin-top:4px}
+.estimate-meta div{background:#faf9f6;border:1px solid #e4e0d6;border-top:1px solid #e4e0d6;border-radius:6px}
+.estimate-meta dt{color:#5d6b74}
+.estimate-lines{border:0;border-radius:0}
+.estimate-lines thead th{background:none;color:#5d6b74;border-bottom:1px solid #10283c}
+.estimate-lines tbody tr:nth-child(even) td{background:none}
+.estimate-lines tfoot th,.estimate-lines tfoot td{background:none;font-size:1.1rem;border-top:1px solid #10283c}
+.estimate-block{box-shadow:none;border:0;border-left:3px solid #315842;border-radius:0;background:#faf9f6}
+.estimate-pay{border-left-color:#c6a35b}
+.estimate-block h2,.estimate-pay h2{color:#5d6b74}
+.estimate-approve{background:#fff;border:1px solid #e4e0d6;box-shadow:none;border-radius:8px}
+.estimate-accept{background:#315842;border:0;border-radius:6px;box-shadow:none;font-size:1.05rem;font-weight:700;min-height:50px}
+.estimate-accept:hover:not(:disabled){background:#2a4c39}
+.estimate-badge{background:#315842}
