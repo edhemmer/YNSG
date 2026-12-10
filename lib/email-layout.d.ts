@@ -9,3 +9,4 @@ export const YNSG_EMAIL_IDENTITY: Readonly<EmailIdentity>;
 export function emailIdentity(settings: {brand?: EmailIdentity} | null | undefined, organization: string): EmailIdentity;
 export function emailSignedText(text: string, identity?: EmailIdentity): string;
 export function emailLayout(company: string, title: string, preview: string, content: string, identity?: EmailIdentity): string;
+export function emailTextLink(lead: string, label: string, url: string): string;

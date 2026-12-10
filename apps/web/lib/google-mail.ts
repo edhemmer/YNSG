@@ -21,7 +21,7 @@ import { invoicePdf } from "./invoice-pdf";
 import { invoiceDocument } from "./invoice-document";
 import { paidInvoiceMessage } from "./paid-invoice-message";
 import { invoiceMessage } from "./invoice-message";
-import {estimateMessage,estimateApprovedMessage,estimateLinkToken,estimateLinkUrl} from "./estimate-message";
+import {estimateMessage,estimateApprovedMessage,estimateDeclinedMessage,estimateLinkToken,estimateLinkUrl} from "./estimate-message";
 import {estimateNumber,tidyCity,tidyState} from "./estimate-document";
 import { requestDeclinedMessage } from "./request-message";
 import { ownerRequestEmail } from "../../../lib/owner-request-email.js";
@@ -118,6 +118,12 @@ export async function dispatchGoogleMail(org: string, db: SupabaseClient) {
       const n=notice.data;
       try{({to,subject,body,html}=estimateApprovedMessage({company:config.data.settings.displayName,to:config.data.settings.notificationRecipient,name:String(n.name||'Customer'),address:String(n.address||''),
         title:String(n.title||'Estimate'),totalCents:Number(n.totalCents)||0,signer:String(n.signer||''),ownerUrl:ownerRequestUrl(process.env.APP_ORIGIN!,n.requestId,org),identity}));}catch{continue;}
+    } else if (item.kind === "quote.owner_declined") {
+      const notice=await db.rpc("estimate_decline_notice",{p_org:org,p_outbox:item.id});
+      if(notice.error||!notice.data?.requestId)continue;
+      const n=notice.data;
+      try{({to,subject,body,html}=estimateDeclinedMessage({company:config.data.settings.displayName,to:config.data.settings.notificationRecipient,name:String(n.name||'Customer'),address:String(n.address||''),
+        title:String(n.title||'Estimate'),totalCents:Number(n.totalCents)||0,reason:String(n.reason||''),ownerUrl:ownerRequestUrl(process.env.APP_ORIGIN!,n.requestId,org),identity}));}catch{continue;}
     } else if (item.kind === "request.declined") {
       const request = await db.from("service_requests").select("original_submission")
         .eq("organization_id", org).eq("id", item.object_id).single();
