@@ -17,7 +17,7 @@ test('default conditions follow the services and the owner decisions on snow and
  assert.match(snow,/2 inches or more/);assert.match(snow,/per visit/);assert.doesNotMatch(snow,/two-hour minimum/);
  assert.match(defaultConditions(['Small home jobs'],true),/two-hour minimum/);
  assert.match(defaultConditions(['Junk Removal'],false),/disposal fees are included/i);
- assert.match(defaultPaymentTerms,/Zelle and cash/);assert.match(defaultPaymentTerms,/coming soon/);
+ assert.match(defaultPaymentTerms,/Zelle and cash/);assert.match(defaultPaymentTerms,/coming soon/);assert.match(defaultPaymentTerms,/final and non-refundable/);assert.match(defaultPaymentTerms,/credit cards only/);
  assert.doesNotMatch(snow+defaultPaymentTerms,/guarantee[ds]? (the|your|our) work|warranty|fully insured/i);
 });
 
