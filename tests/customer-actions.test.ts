@@ -93,8 +93,8 @@ test("reminder and under-24h confirmation carry intentional actions and correct 
     assert.match(v.body, /Home: Door adjustment/);
     assert.ok(v.body.includes(base.confirmUrl));
     assert.ok(v.body.includes(base.rescheduleUrl));
-    assert.match(v.body, /review your appointment before making any changes/);
-    assert.match(v.body, /stays booked/);
+    assert.match(v.body, /Please confirm you.ll be there/);
+    assert.match(v.body, /stays reserved/);
     if(kind === "appointment.reminder")assert.match(v.body,/Need to reach us before the visit/);
   }
   assert.equal(

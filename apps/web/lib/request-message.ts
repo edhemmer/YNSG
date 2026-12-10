@@ -7,10 +7,10 @@ export function requestDeclinedMessage(company: string, request: RequestContact,
   const invitation=futureProjectInvitation(organization);
   const signature=declineSignature(organization);
   const signedIdentity=signature?{...identity,ownerName:''}:identity;
-  const body = `Hi ${request.name || "there"},\n\nThank you for reaching out to ${company}.\n\n${reason||"I won’t be able to take on this particular project, but I appreciate you considering me."}\n\nWe haven’t booked an appointment for this request.${invitation?'\n\n'+invitation:''}\n\nYou’re welcome to reply to this email with any questions.${signature?'\n\n'+signature:''}`;
+  const body = `Hi ${String(request.name||"").trim().split(/\s+/)[0] || "there"},\n\nThank you for reaching out to ${company}.\n\n${reason||"We won’t be able to take on this particular project, but thank you for thinking of us."}\n\nNothing has been scheduled for this request.${invitation?'\n\n'+invitation:''}\n\nQuestions? Just reply to this email.${signature?'\n\n'+signature:''}`;
   return {
     to: request.email,
-    subject: "Update on your service request",
+    subject: "About your service request",
     body:emailSignedText(body,signedIdentity),
     html:emailLayout(company,'An update on your request','An update from '+company,body.split('\n\n').map(block=>block==='See services and limits:\nhttps://www.yourneighborhoodserviceguy.com/services'?emailButton('Explore home & yard services','https://www.yourneighborhoodserviceguy.com/services'):emailParagraph(block )).join(''),signedIdentity),
   };

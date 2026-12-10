@@ -25,7 +25,7 @@ test('confirmed customer visits have two distinct actions without a third overla
   const m=appointmentMessage({...base,kind});
   assert.equal((m.html.match(/<a class="mail-button/g)||[]).length,2);
   assert.ok(!m.html.includes('View appointment update'));
-  assert.match(m.body,/stays booked until a replacement is approved/);
-  assert.match(m.body,/discuss any additional work with you first/);
+  assert.match(m.body,/stays reserved until a new one is approved/);
+  assert.match(m.body,/talk with you before doing any extra work/);
  }
 });

@@ -11,10 +11,10 @@ export function paidInvoiceMessage(d:InvoiceDocument,review:unknown,identity?:Em
   reviewUrl=u.toString();
  }
  const total=(d.paidCents/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
- const greeting=`Hi ${d.recipient.name},`;
- const thanks=`Thank you for your payment. Invoice ${d.number} for ${total} ${d.creditCents?'is settled after its recorded credits.':'is paid in full.'} We appreciate you choosing ${d.businessName}.`;
+ const greeting=`Hi ${d.recipient.name.trim().split(/\s+/)[0]||'there'},`;
+ const thanks=`Thank you for your payment. Invoice ${d.number} for ${total} ${d.creditCents?'is settled after its recorded credits.':'is paid in full.'} We appreciate you choosing ${d.businessName.replace(/,? LLC$/,'')}.`;
  const ask='If you have a moment, we’d appreciate a review of your experience.';
- return {to:d.recipient.email,subject:`${d.businessName} — Thank you for your payment`,
+ return {to:d.recipient.email,subject:`Thank you for your payment`,
  body:emailSignedText([greeting,thanks,...(reviewUrl?[ask,reviewUrl]:[]),'If you need anything else, you can reply to this email.'].join('\n\n'),identity),
  html:emailLayout(d.businessName,'Thank you',`Invoice ${d.number} ${d.creditCents?'is settled after recorded credits':'is paid in full'}`, `<p>${escape(greeting)}</p><div class="mail-detail"><p style="font-size:13px;text-transform:uppercase;letter-spacing:1px">Payment confirmed</p><p><strong>Invoice ${escape(String(d.number))} · ${total}</strong><br>${d.creditCents?'Settled after recorded credits':'Paid in full'} · No balance remaining</p></div><p>Thank you for your payment. We appreciate you choosing ${escape(d.businessName)}.</p>${reviewUrl?`<p>${ask}</p>${emailButton("Leave a review",reviewUrl)}`:''}<p>If you need anything else, you can reply to this email.</p>`,identity)}
 }
