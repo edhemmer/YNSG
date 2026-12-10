@@ -39,10 +39,11 @@ export async function invoicePdf(invoice:InvoiceDocument){
  function ensure(height=18){if(y-height<72)newPage();}
  function text(value:string,size=11,gap=10,face:PDFFont=font,color=ink){const lines=wrap(value,516,size,face);if(lines.length*(size+6)<=430)ensure(lines.length*(size+6));for(const value of lines){ensure(size+6);draw(value,48,y,size,face,color);y-=size+6;}y-=gap;}
  newPage();
- draw('BILLED TO / SERVICE ADDRESS',48,y,9,bold,green);draw('INVOICE DETAILS',332,y,9,bold,green);y-=23;
+ draw(invoice.recipient.mailing?'BILL TO':'BILLED TO / SERVICE ADDRESS',48,y,9,bold,green);draw('INVOICE DETAILS',332,y,9,bold,green);y-=23;
  const customer=invoice.recipient;
  const nameLines=wrap(customer.name,256,13,bold);
- const customerLines=[...nameLines,...wrap([customer.street,[customer.city,customer.region,customer.postalCode].filter(Boolean).join(', '),customer.email,customer.phone].join('\n'),256,10)];
+ const service=[customer.street,[customer.city,customer.region,customer.postalCode].filter(Boolean).join(', ')];
+ const customerLines=[...nameLines,...wrap((customer.mailing?[customer.mailing,...[customer.email,customer.phone].filter(Boolean),'','Service location:',...service]:[...service,...[customer.email,customer.phone].filter(Boolean)]).join('\n'),256,10)];
  const details=wrap(['Issued '+new Date(invoice.issuedAt).toLocaleDateString('en-US',{timeZone:invoice.timezone,month:'long',day:'numeric',year:'numeric'}),...(invoice.dueDate?['Due date '+invoice.dueDate]:[]),invoice.businessName,...(invoice.businessEmail?[invoice.businessEmail]:[])].join('\n'),232,10);
  // Column content flows together, including unusually long recipient and seller names.
  for(let i=0;i<Math.max(customerLines.length,details.length);i++){ensure(18);if(customerLines[i]!==undefined)draw(customerLines[i]!,48,y,i<nameLines.length?13:10,i<nameLines.length?bold:font);if(details[i]!==undefined)draw(details[i]!,332,y,10,font,muted);y-=16;}

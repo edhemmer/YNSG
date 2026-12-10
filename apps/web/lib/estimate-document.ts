@@ -53,17 +53,17 @@ export function uniqueServices(services:string[]){
 }
 
 const general=[
- 'Priced from what we discussed and saw. If anything is different on site, we will talk with you before doing extra work.',
+ 'Pricing is based on what we discussed and saw. If anything is different on site, we will talk with you before doing extra work.',
  'Materials and supplies are not included unless listed above.',
 ];
 const byService:{match:RegExp;lines:string[]}[]=[
  {match:/snow/i,lines:[
-  'We come out when 2 inches or more falls. The price above is per visit and covers up to 5 inches.',
+  'Service begins once 2 inches or more of snow has fallen. The price is per visit and covers up to 5 inches.',
   'If the snow is deeper than 5 inches, drifted or packed, we will talk with you about the price before we start.',
-  'Shovel or walk-behind snow blower. Salt and ice melt are not included.',
-  'We clear in route order after the snow stops, so arrival times vary during a storm.',
-  'Please move cars, hoses and other items out of the way, and mark driveway edges if you can.',
-  'This estimate covers the whole snow season, through April 30.',
+  'Clearing is done by shovel or walk-behind snow blower. Salt and ice melt are not included.',
+  'Visits run in route order after the snow stops, so arrival times vary during a storm.',
+  'Please keep cars, hoses and other items out of the way, and mark driveway edges if you can.',
+  'This estimate covers the full snow season, through April 30.',
  ]},
  {match:/mulch/i,lines:['Mulch amounts are estimated from the beds we reviewed. If more is needed, we will confirm the added cost with you before using it.']},
  {match:/lawn|mow/i,lines:['Mowing includes mowing, trimming, edging and blowing clippings off walks and drives.','Visits may move a day for rain or wet ground.']},
@@ -79,7 +79,7 @@ export function defaultConditions(services:string[],hourly:boolean){
  const timing=hourly?['Times are estimates only. Hourly work is billed for the actual time, with a two-hour minimum per visit.']:[];
  return [...picked,...timing,...general].map(l=>'• '+l).join('\n');
 }
-export const defaultPaymentTerms='Payment is due when the work is done. We accept Zelle and cash. Credit and debit card payments are coming soon; a card processing fee will apply to card payments.';
+export const defaultPaymentTerms='Payment is due when the work is done. We accept Zelle and cash. Credit and debit card payments are coming soon; a processing fee of up to 3% will apply to credit cards only. All payments are final and non-refundable.';
 export const defaultValidDays=30;
 /** Snow estimates are good for the whole season (through April 30); everything else defaults to 30 days. Capped at the 180-day limit. */
 export function validDaysFor(services:string[],now=new Date()){
@@ -98,8 +98,11 @@ export const estimateClientSchema=z.object({name:z.string().trim().min(2).max(16
  .refine(c=>Boolean(c.phone||c.email),{message:'Enter a phone number or email.',path:['phone']});
 export const existingClientExtras=z.object({phone:z.string().trim().max(35).regex(plain).optional(),email:z.union([z.email().max(254),z.literal('')]).optional(),
  street:z.string().trim().max(200).regex(plain).optional(),city:z.string().trim().max(80).regex(plain).optional(),state:z.string().trim().max(80).regex(plain).optional(),postalCode:z.string().trim().max(10).optional()}).strict();
+/** Where the mail and bills go when it isn't the work location (e.g. a landlord). */
+export const mailingSchema=z.object({street:z.string().trim().min(2,'Enter the mailing street.').max(200).regex(plain),city:z.string().trim().min(2,'Enter the mailing city.').max(80).regex(plain),
+ state:z.string().trim().min(2).max(80).regex(plain),postalCode:z.string().trim().regex(/^(\d{5}(-\d{4})?)?$/,'Enter the 5-digit mailing ZIP.')}).strict();
 export const estimateNewInput=z.object({organization:z.uuid(),key:z.string().min(16).max(100),serviceId:z.uuid().optional(),requestId:z.uuid().optional(),revision:z.number().int().positive().optional(),minutes:z.number().int().min(1).max(1440),send:z.boolean(),
- customerId:z.uuid().optional(),client:z.union([estimateClientSchema,existingClientExtras]).optional(),
+ customerId:z.uuid().optional(),client:z.union([estimateClientSchema,existingClientExtras]).optional(),mailing:mailingSchema.optional(),
  document:estimateDocumentSchema.refine(d=>d.lines.every(l=>l.cents!==null),{message:'Every line needs a price.'})}).strict()
  .refine(v=>v.requestId?v.revision!==undefined:Boolean(v.serviceId),{message:'Choose a service.',path:['serviceId']})
  .refine(v=>v.customerId||v.requestId?true:estimateClientSchema.safeParse(v.client).success,{message:'Enter the client details.',path:['client']});

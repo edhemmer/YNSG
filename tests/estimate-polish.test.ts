@@ -29,5 +29,5 @@ test('snow estimates are good for the season, others for 30 days',()=>{
  assert.equal(validDaysFor(['Snow Clearing'],new Date(2026,11,3)),148);
  assert.equal(validDaysFor(['Snow Clearing'],new Date(2026,9,1)),180);
  assert.equal(validDaysFor(['Lawn Care'],new Date(2026,11,3)),30);
- assert.ok(defaultConditions(['Snow clearing'],false).includes('whole snow season'));
+ assert.ok(defaultConditions(['Snow clearing'],false).includes('full snow season'));
 });

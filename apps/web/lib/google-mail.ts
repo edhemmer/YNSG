@@ -21,7 +21,7 @@ import { invoicePdf } from "./invoice-pdf";
 import { invoiceDocument } from "./invoice-document";
 import { paidInvoiceMessage } from "./paid-invoice-message";
 import { invoiceMessage } from "./invoice-message";
-import {estimateMessage,estimateApprovedMessage,estimateLinkToken,estimateLinkUrl} from "./estimate-message";
+import {estimateMessage,estimateApprovedMessage,estimateDeclinedMessage,estimateLinkToken,estimateLinkUrl} from "./estimate-message";
 import {estimateNumber,tidyCity,tidyState} from "./estimate-document";
 import { requestDeclinedMessage } from "./request-message";
 import { ownerRequestEmail } from "../../../lib/owner-request-email.js";
@@ -99,8 +99,12 @@ export async function dispatchGoogleMail(org: string, db: SupabaseClient) {
       const version=Number(item.payload.version);
       const doc=await db.from("estimate_documents").select("title,services,lines,total_cents,conditions,payment_terms,recipient").eq("organization_id",org).eq("quote_id",item.object_id).eq("version",version).maybeSingle();
       if(doc.error||!doc.data||doc.data.recipient!==item.payload.recipient)continue;
-      const quote=await db.from("quotes").select("request_id").eq("organization_id",org).eq("id",item.object_id).single();
+      const quote=await db.from("quotes").select("request_id,customer_id").eq("organization_id",org).eq("id",item.object_id).single();
       if(quote.error)continue;
+      // Landlords: the estimate goes to their mailing address; the work address stays the service location.
+      const owner=await db.from("customers").select("mailing_street,mailing_city,mailing_region,mailing_postal_code").eq("organization_id",org).eq("id",quote.data.customer_id).maybeSingle();
+      const m=owner.error?null:owner.data;
+      const mailingAddress=m?.mailing_street?[m.mailing_street,m.mailing_city,[m.mailing_region,m.mailing_postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", "):null;
       const request=await db.from("service_requests").select("original_submission").eq("organization_id",org).eq("id",quote.data.request_id).single();
       if(request.error||!request.data?.original_submission)continue;
       let tokenValue:string;
@@ -109,7 +113,7 @@ export async function dispatchGoogleMail(org: string, db: SupabaseClient) {
       if(issued.error)continue;
       const submission=request.data.original_submission;
       try{({to,subject,body,html}=estimateMessage({company:config.data.settings.displayName,recipient:issued.data.recipient,name:String(submission.name||''),
-        address:[submission.street,submission.city&&tidyCity(String(submission.city)),submission.state&&tidyState(String(submission.state))].filter(Boolean).join(", "),title:doc.data.title,services:doc.data.services,lines:doc.data.lines,
+        address:[submission.street,submission.city&&tidyCity(String(submission.city)),submission.state&&tidyState(String(submission.state))].filter(Boolean).join(", "),mailingAddress,title:doc.data.title,services:doc.data.services,lines:doc.data.lines,
         totalCents:doc.data.total_cents,conditions:doc.data.conditions,paymentTerms:doc.data.payment_terms,validUntil:issued.data.expiresAt,
         number:estimateNumber(item.object_id,version),url:estimateLinkUrl(process.env.APP_ORIGIN!,tokenValue),identity}));}catch{continue;}
     } else if (item.kind === "quote.owner_approved") {
@@ -118,6 +122,12 @@ export async function dispatchGoogleMail(org: string, db: SupabaseClient) {
       const n=notice.data;
       try{({to,subject,body,html}=estimateApprovedMessage({company:config.data.settings.displayName,to:config.data.settings.notificationRecipient,name:String(n.name||'Customer'),address:String(n.address||''),
         title:String(n.title||'Estimate'),totalCents:Number(n.totalCents)||0,signer:String(n.signer||''),ownerUrl:ownerRequestUrl(process.env.APP_ORIGIN!,n.requestId,org),identity}));}catch{continue;}
+    } else if (item.kind === "quote.owner_declined") {
+      const notice=await db.rpc("estimate_decline_notice",{p_org:org,p_outbox:item.id});
+      if(notice.error||!notice.data?.requestId)continue;
+      const n=notice.data;
+      try{({to,subject,body,html}=estimateDeclinedMessage({company:config.data.settings.displayName,to:config.data.settings.notificationRecipient,name:String(n.name||'Customer'),address:String(n.address||''),
+        title:String(n.title||'Estimate'),totalCents:Number(n.totalCents)||0,reason:String(n.reason||''),ownerUrl:ownerRequestUrl(process.env.APP_ORIGIN!,n.requestId,org),identity}));}catch{continue;}
     } else if (item.kind === "request.declined") {
       const request = await db.from("service_requests").select("original_submission")
         .eq("organization_id", org).eq("id", item.object_id).single();

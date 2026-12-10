@@ -1,7 +1,7 @@
 import {verifiedCreditContext,creditTotal,type InvoiceCredit} from './invoice-credit-contract.ts';
 import {invoiceNumber} from "./invoice-number.ts";
 import {hourlyCharge} from "./invoice-billing.ts";
-export type InvoiceRecipient = {name:string;email:string;phone:string;street:string;city:string;region:string;postalCode:string};
+export type InvoiceRecipient = {name:string;email:string;phone:string;street:string;city:string;region:string;postalCode:string;mailing?:string|null};
 export type InvoiceTaxComponent={label:string;kind:string;ratePpm:number;baseCents:number;taxCents:number};
 export type InvoiceDocument = { credits?:InvoiceCredit[];creditCents?:number; dueDate?:string|null; subtotalCents?:number; taxCents?:number; taxComponents?:InvoiceTaxComponent[]; sample?:boolean; recipient:InvoiceRecipient|null; businessEmail:string; number:number|string; issuedAt:string; businessName:string; terms:string;timezone:string; lines:{description:string;chargedCents:number}[]; totalCents:number; paidCents:number; balanceCents:number };
 export function invoiceDocument(invoice:{id?:string;credits?:InvoiceCredit[];number:number;issued_at:string;total_cents:number;snapshot:Record<string,unknown>;payments:{cents:number}[]}):InvoiceDocument {
@@ -28,6 +28,8 @@ export function invoiceDocument(invoice:{id?:string;credits?:InvoiceCredit[];num
   const value=raw as Record<string,unknown>;
   const field=(key:string,required=true)=>{const v=value[key];if(typeof v!=="string"||(required&&!v.trim()))throw Error("INVALID_INVOICE_RECIPIENT");return v};
   recipient={name:field("name"),email:field("email",value.contactOptional!==true),phone:field("phone",value.contactOptional!==true),street:field("street"),city:field("city"),region:field("region"),postalCode:field("postalCode",false)};
+  // Mailing (bill-to) address frozen at issue for customers who live elsewhere, e.g. landlords.
+  if(value.mailing!==undefined&&value.mailing!==null){if(typeof value.mailing!=="string"||value.mailing.length>400)throw Error("INVALID_INVOICE_RECIPIENT");if(value.mailing.trim())recipient.mailing=value.mailing.trim();}
  }
  const businessEmail=typeof cfg?.notificationRecipient==="string"?cfg.notificationRecipient:"";
  const credits=invoice.credits||[],credited=creditTotal(credits);
