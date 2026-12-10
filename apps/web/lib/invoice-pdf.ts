@@ -49,10 +49,10 @@ export async function invoicePdf(invoice:InvoiceDocument){
  for(let i=0;i<Math.max(customerLines.length,details.length);i++){ensure(18);if(customerLines[i]!==undefined)draw(customerLines[i]!,48,y,i<nameLines.length?13:10,i<nameLines.length?bold:font);if(details[i]!==undefined)draw(details[i]!,332,y,10,font,muted);y-=16;}
  y-=12;text('Services & charges',17,4,bold);work=true;tableHead();
  for(const item of invoice.lines){
-  const description=wrap(item.description,365,11,bold);
+  const description=wrap(item.description,365,11,font);
   const height=description.length*17+24;if(height<=430)ensure(height);
   let first=true;
-  for(const value of description){ensure(17);draw(value,60,y,11,bold);if(first){const amount=item.chargedCents?money(item.chargedCents):'No charge';draw(amount,552-font.widthOfTextAtSize(amount,11),y,11);first=false;}y-=17;}
+  for(const value of description){ensure(17);draw(value,60,y,11,font);if(first){const amount=item.chargedCents?money(item.chargedCents):'No charge';draw(amount,552-font.widthOfTextAtSize(amount,11),y,11);first=false;}y-=17;}
 
   y-=4;ensure(8);page.drawLine({start:{x:48,y},end:{x:564,y},thickness:.6,color:lineColor});y-=10;
  }
