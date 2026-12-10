@@ -37,6 +37,9 @@ export type AppointmentMessageInput = {
   reason?: string;
   preference?: { preferred_local_start: string | null; note: string };
 };
+const firstName=(n?:string)=>String(n||'').trim().split(/\s+/)[0]||'there';
+// Outdoor work depends on the weather; say so plainly on confirmations and reminders.
+const OUTDOOR=/lawn|leaf|leaves|yard|mow|mulch|weed|snow|pressure|garden|bush|plant/i;
 function appointmentText(v: AppointmentMessageInput) {
   const when = new Intl.DateTimeFormat("en-US", {
     weekday:"long",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short",
@@ -68,7 +71,7 @@ function appointmentText(v: AppointmentMessageInput) {
       subject: "Customer requested another appointment time",
       body: `${v.request.name || "The customer"} requested another time.\n\n${work}\n\nPreferred time: ${requestTiming(v.preference?.preferred_local_start || undefined, "See the customer’s message")}\n${v.preference?.note || ""}\n\nIf there is already a confirmed appointment, it stays booked until you approve a replacement. A declined time is no longer reserved.\nReview the same request:\n${v.ownerUrl}`,
     };
-  if(v.kind==='appointment.canceled')return {to:v.recipient,subject:'Your appointment has been canceled',body:`Hi ${v.request.name||'there'},\n\nThe visit with ${v.company} scheduled for ${when} has been canceled.${v.reason?'\n\n'+v.reason:''}\n\n${work}\n\nYour service request is still saved. Reply to this email if you’d like to arrange another time. This update does not change any agreed charges or payment records.`};
+  if(v.kind==='appointment.canceled')return {to:v.recipient,subject:'Your appointment has been canceled',body:`Hi ${firstName(v.request.name)},\n\nYour visit with ${v.company} on ${when} has been canceled.${v.reason?'\n\n'+v.reason:''}\n\n${work}\n\nYour request is still saved. If you’d like to set up another time, just reply to this email. Nothing you’ve already agreed to or paid has changed.`};
   if (!v.manageUrl) throw Error("CUSTOMER_LINK_REQUIRED");
   if (
     v.kind === "appointment.confirmation" ||
@@ -82,7 +85,7 @@ function appointmentText(v: AppointmentMessageInput) {
       subject: reminder
         ? "Reminder: your service appointment"
         : "Your appointment is confirmed",
-      body: `Hi ${v.request.name || "there"},\n\n${reminder ? "Just a reminder about your appointment with" : "Your appointment is booked with"} ${v.company}.\n\nArrival: ${when}\n${work}\n\nPlease confirm you’ll be there:\n${v.confirmUrl}\n\nNeed another time?\n${v.rescheduleUrl}\nYour current appointment stays booked until a replacement is approved.\n\nYou can review your appointment before making any changes. We’ll discuss any additional work with you first.\n\n${reminder ? `Need to reach us before the visit? Reply to this email${v.identity?.phone ? " or call " + v.identity.phone : ""}. To change the time, use the “Request another time” button above.` : "Reply to this email if you need to reach us."}`,
+      body: `Hi ${firstName(v.request.name)},\n\n${reminder ? "A quick reminder about your upcoming visit with" : "You’re all set. Your visit is booked with"} ${v.company}.\n\nArrival: ${when}\n${work}${OUTDOOR.test(services)?"\n\nOutdoor work is weather permitting. If the weather doesn’t cooperate, we’ll reach out to move your visit.":""}\n\nPlease confirm you’ll be there:\n${v.confirmUrl}\n\nNeed a different time?\n${v.rescheduleUrl}\nYour current time stays reserved until a new one is approved.\n\nIf the job turns out to need more than what’s listed, we’ll talk with you before doing any extra work.\n\n${reminder ? `Need to reach us before the visit? Reply to this email${v.identity?.phone ? " or call " + v.identity.phone : ""}.` : `Questions? Just reply to this email${v.identity?.phone ? " or call " + v.identity.phone : ""}.`}`,
     };
   }
   const declinedTime = v.kind === "appointment.declined_time";
@@ -90,8 +93,8 @@ function appointmentText(v: AppointmentMessageInput) {
     to: v.recipient,
     subject: declinedTime
       ? "Please choose another appointment time"
-      : "Update on your service request",
-    body: `Hi ${v.request.name || "there"},\n\n${declinedTime ? "We’re not available at the time you requested, but we’d still be happy to help. You can choose another available time below. Your service details are saved." : v.reason ? "Thank you for reaching out." : "Thank you for reaching out. I won’t be able to take on this particular project, but I appreciate you considering me."}${v.reason ? "\n" + v.reason : ""}\n\n${work}\n\n${declinedTime ? "Choose another time on the same request:" : "Review this appointment update:"}\n${v.manageUrl}\n\n${declinedTime ? "We'll confirm the new time once we've reviewed your request.\n\n" : ""}${!declinedTime&&futureProjectInvitation(v.organization)?futureProjectInvitation(v.organization)+"\n\n":""}Reply to this email with any questions.`,
+      : "About your service request",
+    body: `Hi ${firstName(v.request.name)},\n\n${declinedTime ? "We’re not available at the time you picked, but we’d still like to help. You can choose another time below, and your service details are saved." : v.reason ? "Thank you for reaching out." : "Thank you for reaching out. We won’t be able to take on this particular project, but thank you for thinking of us."}${v.reason ? "\n" + v.reason : ""}\n\n${work}\n\n${declinedTime ? "Choose another time:" : "See the details:"}\n${v.manageUrl}\n\n${declinedTime ? "We’ll confirm the new time once we’ve looked it over.\n\n" : ""}${!declinedTime&&futureProjectInvitation(v.organization)?futureProjectInvitation(v.organization)+"\n\n":""}Reply to this email with any questions.`,
   };
 }
 
@@ -105,7 +108,7 @@ export function appointmentMessage(v: AppointmentMessageInput) {
   'appointment.confirmation':'Your appointment is confirmed',
   'appointment.reminder':'Your appointment reminder',
   'appointment.declined_time':'Let’s find another time',
-  'appointment.declined_service':'An update on your request',
+  'appointment.declined_service':'About your request',
   'appointment.canceled':'Your appointment is canceled',
  };
  const owner=['appointment.owner_approval','appointment.owner_reminder','appointment.owner_confirmation','appointment.reschedule_requested'].includes(v.kind);
