@@ -148,7 +148,7 @@ if(form){
     if(pendingSubmission||form.hidden)return;
     const data=Object.fromEntries(new FormData(form));
     const draft=Object.fromEntries(contactFields.map(name=>[name,data[name]||'']));
-    draft.communityRate=data.communityRate||'No';draft.services=[...selected.values()];
+    draft.communityRate=data.communityRate||'No';draft.ownsProperty=data.ownsProperty==='Yes'||data.ownsProperty==='No'?data.ownsProperty:'';draft.services=[...selected.values()];
     saveServiceSelection(tabStorage,draft.services);
     if(recovery.saveDraft(draft)){draftNote.hidden=false;clearDraft.hidden=false;}
   }
@@ -159,6 +159,7 @@ if(form){
     for(const name of contactFields){if(typeof data[name]==='string'&&form.elements.namedItem(name)){form.elements.namedItem(name).value=data[name];if(name==='city')form.elements.namedItem(name).dispatchEvent(new Event('change',{bubbles:true}));}}
     if(referralField&&referral&&source)showReferral();
     const community=form.querySelector(`input[name=communityRate][value="${data.communityRate==='Yes'?'Yes':'No'}"]`);community.checked=true;
+    if(data.ownsProperty==='Yes'||data.ownsProperty==='No'){const owns=form.querySelector(`input[name=ownsProperty][value="${data.ownsProperty}"]`);if(owns)owns.checked=true;}
     selected.clear();
     for(const item of data.services){if(item&&Object.hasOwn(tasks,item.service)&&tasks[item.service].includes(item.task)&&selected.size<15){selected.set(key(item.service,item.task),{service:item.service,task:item.task});categoryGroups.get(item.service).open=true;}}
     // A deep-linked service is additive to an unfinished draft, not a replacement.
@@ -235,7 +236,7 @@ if(form){
       const fallback=form.querySelector('#email-fallback');
       const subject='Your Neighborhood Service Guy New Request';
       const jobs=data.services.map(x=>`${x.service}: ${x.task}`).join('\n');
-      const body=[`Name: ${data.name}`,`Phone: ${data.phone}`,`Email: ${data.email}`,`Address: ${data.street}, ${data.city}, IL ${data.postalCode||''}`,`Preferred time: ${data.preferredTime || 'Not specified'}`,`Community Rate inquiry: ${data.communityRate}`,`Jobs requested:\n${jobs}`,`Details: ${data.description || 'Not specified'}`].join('\n\n');
+      const body=[`Name: ${data.name}`,`Phone: ${data.phone}`,`Email: ${data.email}`,`Address: ${data.street}, ${data.city}, IL ${data.postalCode||''}`,`Preferred time: ${data.preferredTime || 'Not specified'}`,...(data.ownsProperty?[`Owns the property: ${data.ownsProperty}`]:[]),`Community Rate inquiry: ${data.communityRate}`,`Jobs requested:\n${jobs}`,`Details: ${data.description || 'Not specified'}`].join('\n\n');
       fallback.querySelector('a').href=`mailto:info@yourneighborhoodserviceguy.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.slice(0,2500))}`;
       fallback.hidden=false;
       message.focus();
