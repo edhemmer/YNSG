@@ -71,3 +71,6 @@
    leaving the price box off screen. Every field in the sheet stays at 16px and accepts text selection. */
 .ne-backdrop input:not([type=checkbox]):not([type=radio]),.ne-backdrop textarea,.ne-backdrop select{font-size:16px!important;-webkit-user-select:text;user-select:text}
 .ne-backdrop .ne-line-price{min-height:48px;cursor:text;touch-action:manipulation}.ne-backdrop .ne-line-price input{font-size:17px!important;-webkit-appearance:none;appearance:none;pointer-events:auto}
+/* Separate mailing address (landlords). */
+.ne-backdrop .ne-mailing{margin-top:14px;padding-top:12px;border-top:1px dashed #d6dfd7}.ne-backdrop .ne-mailing .ne-switch small{font-weight:400;color:#52636c}
+.ne-backdrop .ne-mailing .ne-grid{margin-top:12px}.ne-backdrop .ne-note{margin:0;font-size:.88rem;color:#52636c}

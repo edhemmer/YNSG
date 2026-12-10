@@ -34,6 +34,8 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
  const [editing,setEditing]=useState<{key:string;prior:string}|null>(null);
  const [termsOpen,setTermsOpen]=useState(false),[title,setTitle]=useState<string|null>(null),[conditions,setConditions]=useState<string|null>(null),[payment,setPayment]=useState(defaultPaymentTerms),[days,setDays]=useState<number|null>(null);
  const [catalog,setCatalog]=useState<{id:string;name:string}[]>([]);
+ // Landlords and other owners who live elsewhere: mail and bills go to a different address than the work location.
+ const [mailOn,setMailOn]=useState(false),[mail,setMail]=useState({street:'',city:'',state:'IL',postalCode:''});
  const [problems,setProblems]=useState<Record<string,string>>({}),[error,setError]=useState(''),[busy,setBusy]=useState<null|'save'|'send'>(null),[done,setDone]=useState<Done|null>(null);
  const attempt=useRef<{fingerprint:string;key:string}|null>(null);
  const sheet=useRef<HTMLDivElement>(null);
@@ -99,7 +101,10 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
   const document={title:(title??autoTitle).trim()||autoTitle,services:labels,lines:docLines,conditions:(conditions??autoConditions).trim(),paymentTerms:payment.trim(),validDays:days??validDaysFor(labels)};
   const client=mode==='new'?{...form,name:form.name.trim(),phone:form.phone.trim(),email:form.email.trim(),street:form.street.trim(),city:tidyCity(form.city),state:tidyState(form.state),postalCode:form.postalCode.trim()}
    :{...(form.email.trim()?{email:form.email.trim()}:{}),...(!picked?.street?{street:form.street.trim(),city:tidyCity(form.city),state:tidyState(form.state)||'IL',postalCode:form.postalCode.trim()}:{})};
-  const body={organization,...(fr?{requestId:fr.id,revision:fr.revision}:{serviceId:service!.id}),minutes,send,document,...(mode==='picked'&&picked?{customerId:picked.id}:{}),...(Object.keys(client).length?{client}:{})};
+  if(mailOn){const bad:Record<string,string>={};if(mail.street.trim().length<2)bad.mailStreet='Enter the mailing street.';if(mail.city.trim().length<2)bad.mailCity='Enter the mailing city.';if(mail.postalCode.trim()&&!/^\d{5}(-\d{4})?$/.test(mail.postalCode.trim()))bad.mailZip='Enter the 5-digit ZIP.';
+   if(Object.keys(bad).length){setProblems(p=>({...p,...bad}));setError('Check the mailing address.');return;}}
+  const mailing=mailOn?{street:mail.street.trim(),city:tidyCity(mail.city),state:tidyState(mail.state)||'IL',postalCode:mail.postalCode.trim()}:undefined;
+  const body={organization,...(fr?{requestId:fr.id,revision:fr.revision}:{serviceId:service!.id}),minutes,send,document,...(mode==='picked'&&picked?{customerId:picked.id}:{}),...(Object.keys(client).length?{client}:{}),...(mailing?{mailing}:{})};
   const fingerprint=JSON.stringify(body);if(attempt.current?.fingerprint!==fingerprint)attempt.current={fingerprint,key:crypto.randomUUID()+(send?'-send':'-save')};
   setBusy(send?'send':'save');
   try{
@@ -143,6 +148,18 @@ function EstimateSheet({organization,onClose,onOpenRequest,fromRequest:fr}:Props
       {(!picked.email||!picked.street)&&<div className="ne-grid ne-missing">
        {!picked.email&&field('email','Email (to send the estimate)',{type:'email',inputMode:'email',maxLength:254})}
        {!picked.street&&<>{field('street','Street address',{maxLength:200})}<div className="ne-row3">{field('city','City',{maxLength:80})}{field('state','State',{maxLength:80})}{field('postalCode','ZIP',{inputMode:'numeric',maxLength:10})}</div></>}
+      </div>}
+     </div>}
+     {mode!=='search'&&<div className="ne-mailing">
+      <label className="ne-switch"><input type="checkbox" checked={mailOn} onChange={e=>setMailOn(e.target.checked)}/><span>Mail &amp; bill to a different address <small>(landlord or owner who lives elsewhere)</small></span></label>
+      {mailOn&&<div className="ne-grid">
+       <label className={'ne-field'+(problems.mailStreet?' is-bad':'')}><span>Mailing street</span><input value={mail.street} maxLength={200} autoComplete="billing street-address" onChange={e=>{setMail(m=>({...m,street:e.target.value}));clearProblem('mailStreet');}}/>{problems.mailStreet&&<em>{problems.mailStreet}</em>}</label>
+       <div className="ne-row3">
+        <label className={'ne-field'+(problems.mailCity?' is-bad':'')}><span>City</span><input value={mail.city} maxLength={80} autoComplete="billing address-level2" onChange={e=>{setMail(m=>({...m,city:e.target.value}));clearProblem('mailCity');}}/>{problems.mailCity&&<em>{problems.mailCity}</em>}</label>
+        <label className="ne-field"><span>State</span><input value={mail.state} maxLength={80} autoComplete="billing address-level1" onChange={e=>setMail(m=>({...m,state:e.target.value}))}/></label>
+        <label className={'ne-field'+(problems.mailZip?' is-bad':'')}><span>ZIP</span><input value={mail.postalCode} inputMode="numeric" maxLength={10} autoComplete="billing postal-code" onChange={e=>{setMail(m=>({...m,postalCode:e.target.value}));clearProblem('mailZip');}}/>{problems.mailZip&&<em>{problems.mailZip}</em>}</label>
+       </div>
+       <p className="ne-note">The work address above stays the service location. Estimates and invoices show both.</p>
       </div>}
      </div>}
     </section>

@@ -20,6 +20,7 @@
 .estimate-id{margin:12px 0 0;font-size:.9rem;color:#c9d4dc;letter-spacing:.04em}
 .estimate-meta{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin:0 0 24px}
 .estimate-meta div{background:linear-gradient(180deg,#fbf9f3,#f5f1e5);border:1px solid #ebe4d1;border-top:3px solid #c6a35b;border-radius:12px;padding:12px 14px}
+.estimate-meta .estimate-meta-wide{grid-column:1/-1;order:9}
 .estimate-meta dt{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a6d2f}.estimate-meta dd{margin:5px 0 0;font-weight:600;font-size:1.05rem;line-height:1.4}
 .estimate-lines{width:100%;border-collapse:separate;border-spacing:0;margin:0 0 26px;font-size:1.05rem;border:1px solid #e3ddcc;border-radius:14px;overflow:hidden}
 .estimate-lines th,.estimate-lines td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid #ece6d6}

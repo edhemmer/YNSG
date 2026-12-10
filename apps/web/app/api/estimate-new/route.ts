@@ -18,6 +18,7 @@ const known:Record<string,[number,string]>={
  TRANSITION:[409,'This request is already past the estimate step.'],
  CHANGE_ORDER_REQUIRED:[409,'This estimate was already approved. Change the price on the job instead.'],
  CUSTOMER_CONFLICT:[409,'This request belongs to a different client.'],
+ MAILING_ADDRESS_INCOMPLETE:[400,'Add the mailing street and city, or turn off the separate mailing address.'],
 };
 // Client search for the estimate screen.
 export async function GET(request:Request){try{
@@ -37,8 +38,8 @@ export async function POST(request:Request){
    const permission=await db.rpc('mail_delivery_status',{p_org:v.organization});if(permission.error)throw permission.error;
    if(!mailDeliveryReady(permission.data?.enabled===true,await mailTransport(v.organization),process.env.GOOGLE_GMAIL_DELIVERY_ENABLED==='true'))return NextResponse.json({error:known.GMAIL_RECEIPT_REQUIRED![1]},{status:503,headers});
   }
-  const input={...(v.customerId?{customerId:v.customerId}:{}),...(v.client?{client:v.client}:{}),...(v.requestId?{requestId:v.requestId,revision:v.revision}:{serviceId:v.serviceId}),minutes:v.minutes,send:v.send,document:v.document};
-  const r=await db.rpc('create_estimate',{p_org:v.organization,p_input:input,p_key:v.key});
+  const input={...(v.customerId?{customerId:v.customerId}:{}),...(v.client?{client:v.client}:{}),...(v.requestId?{requestId:v.requestId,revision:v.revision}:{serviceId:v.serviceId}),minutes:v.minutes,send:v.send,document:v.document,...(v.mailing?{mailing:v.mailing}:{})};
+  const r=await db.rpc('create_estimate_with_mailing',{p_org:v.organization,p_input:input,p_key:v.key});
   if(r.error){
    if(r.error.code==='42501')return NextResponse.json({error:'Your account can’t create estimates.'},{status:403,headers});
    const hit=known[r.error.message];return NextResponse.json({error:hit?hit[1]:'The result is uncertain. Check Requests before trying again.'},{status:hit?hit[0]:503,headers});

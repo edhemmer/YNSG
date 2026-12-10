@@ -56,6 +56,10 @@ test('estimate email is branded, escaped, and carries the private approval link 
  assert.doesNotMatch(single.html,/ · Lawn/);assert.doesNotMatch(single.html,/>Conditions</);
  const owner=estimateApprovedMessage({company:'Synthetic Co',to:'owner@example.invalid',name:'Pat',address:'1 Test St',title:'Snow Clearing Estimate',totalCents:7000,signer:'Pat Doe',ownerUrl:'https://app.example.invalid/owner?request=x'});
  assert.equal(owner.subject,'Estimate approved: Pat');assert.match(owner.body,/Typed name: Pat Doe/);
+ const landlord=estimateMessage({company:'Synthetic Co',recipient:'l@example.invalid',name:'Pat Landlord',address:'1 Rental St, DeKalb, IL',mailingAddress:'9 Owner Ct, St. Charles, IL 60174',title:'Lawn Care Estimate',services:['Lawn Care'],lines:[{description:'Mow',cents:8500}],totalCents:8500,conditions:'',paymentTerms:'',validUntil:'2026-12-31T12:00:00Z',number:'L-1',url});
+ assert.match(landlord.html,/>Mail to</);assert.match(landlord.html,/9 Owner Ct, St\. Charles, IL 60174/);assert.match(landlord.html,/Service location/);assert.ok(landlord.html.indexOf('9 Owner Ct')<landlord.html.indexOf('1 Rental St'));
+ assert.match(landlord.body,/Prepared for Pat Landlord, 9 Owner Ct/);assert.match(landlord.body,/Service location: 1 Rental St/);
+ assert.doesNotMatch(single.html,/Service location/);
  const declined=estimateDeclinedMessage({company:'Synthetic Co',to:'owner@example.invalid',name:'Pat',address:'1 Test St',title:'Lawn Care Estimate',totalCents:8500,reason:'Went with <someone> else',ownerUrl:'https://app.example.invalid/owner?request=x'});
  assert.equal(declined.subject,'Estimate declined: Pat');assert.match(declined.body,/Their note: Went with <someone> else/);assert.match(declined.html,/Went with &lt;someone&gt; else/);assert.doesNotMatch(declined.html,/Best Regards/);
 });

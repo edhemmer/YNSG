@@ -11,3 +11,13 @@ test('invoice recipient exposes only immutable document fields and flags legacy 
  const d=invoiceDocument({...invoice,snapshot:{...invoice.snapshot,recipient}});assert.equal(d.recipient?.name,recipient.name);assert.ok(!JSON.stringify(d).includes('privateNote'));
  assert.throws(()=>invoiceDocument({...invoice,snapshot:{...invoice.snapshot,recipient:{...recipient,email:''}}}));
 });
+
+test('landlord invoices carry the frozen mailing address as Bill to, with the service location kept',async()=>{
+ const {invoiceMessage}=await import('../apps/web/lib/invoice-message.ts');
+ const recipient={name:'Synthetic Landlord',email:'l@example.invalid',phone:'',contactOptional:true,street:'1 Rental St',city:'DeKalb',region:'IL',postalCode:'60115',mailing:'9 Owner Ct, St. Charles, IL 60174'};
+ const d=invoiceDocument({...invoice,snapshot:{...invoice.snapshot,recipient}});
+ assert.equal(d.recipient?.mailing,'9 Owner Ct, St. Charles, IL 60174');assert.equal(d.recipient?.street,'1 Rental St');
+ assert.equal(invoiceDocument({...invoice,snapshot:{...invoice.snapshot,recipient:{...recipient,mailing:null}}}).recipient?.mailing,undefined);
+ assert.throws(()=>invoiceDocument({...invoice,snapshot:{...invoice.snapshot,recipient:{...recipient,mailing:7}}}));
+ const m=invoiceMessage(d);assert.match(m.html,/>Bill to</);assert.match(m.html,/Service location/);assert.match(m.body,/Bill to: 9 Owner Ct/);assert.match(m.body,/Service location: 1 Rental St/);
+});

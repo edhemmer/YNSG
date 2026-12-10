@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {tidyCity,tidyState} from '../../lib/estimate-document';
 type Line={description:string;cents:number|null};
-type Context={company:string;phone:string;website:string;name:string;address:string;title:string;services:string[];lines:Line[];totalCents:number;
+type Context={company:string;phone:string;website:string;name:string;address:string;mailingAddress?:string|null;title:string;services:string[];lines:Line[];totalCents:number;
  conditions:string;paymentTerms:string;sentAt:string;validUntil:string;number:string;status:'open'|'approved'|'declined'|'replaced'|'closed';approvedAt:string|null};
 const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const day=(iso:string)=>new Date(iso).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
@@ -63,7 +63,8 @@ export default function EstimatePanel(){
     <p className="estimate-id">Estimate {ctx.number}</p>
    </div>
    <dl className="estimate-meta">
-    <div><dt>Prepared for</dt><dd>{ctx.name}{ctx.address&&<><br/>{tidyAddress(ctx.address)}</>}</dd></div>
+    <div><dt>{ctx.mailingAddress?'Mail to':'Prepared for'}</dt><dd>{ctx.name}{ctx.mailingAddress?<><br/>{ctx.mailingAddress}</>:ctx.address&&<><br/>{tidyAddress(ctx.address)}</>}</dd></div>
+    {ctx.mailingAddress&&ctx.address&&<div className="estimate-meta-wide"><dt>Service location</dt><dd>{tidyAddress(ctx.address)}</dd></div>}
     <div><dt>Date</dt><dd>{day(ctx.sentAt)}</dd></div>
     <div><dt>Good through</dt><dd>{day(ctx.validUntil)}</dd></div>
    </dl>
