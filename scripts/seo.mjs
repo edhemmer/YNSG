@@ -8,7 +8,7 @@ export const serviceCities=priorityServiceCities;
 export const canonicalUrl=slug=>WEBSITE_ORIGIN+(slug?'/'+slug:'/');
 const titles={
  '':'Small Home Repairs & Yard Help in DeKalb, IL',
- services:'Lawn, Yard & Home Services | Fox Valley IL',
+ services:'Home & Yard Services | DeKalb to St. Charles, IL',
  pricing:'Home & Yard Estimates in DeKalb, IL',
  'careers/small-home-jobs':'Small Home Job Opportunities in DeKalb, IL',
  'careers/yard-work':'Yard Work Opportunities in DeKalb, IL',
@@ -22,7 +22,7 @@ const titles={
  'accessibility-home-safety-dekalb-il':'Grab Bars & Accessibility Help | DeKalb, IL',
  'lawn-mowing-dekalb-il':'Lawn Mowing in DeKalb, IL',
  'leaf-cleanup-dekalb-il':'Leaf Raking & Cleanup | DeKalb, Sycamore to St. Charles',
- 'snow-removal-dekalb-il':'Residential Snow Clearing in DeKalb, IL',
+ 'snow-removal-dekalb-il':'Snow Clearing & Driveway Snow Removal | DeKalb, IL',
  'realtors-property-managers':'Listing Prep & Rental Turnovers | DeKalb, IL',
  'business-community-partners':'Commercial Handyman for Landlords & Churches | DeKalb IL',
  'mulch-delivery-spreading-dekalb-il':'Mulch Pickup, Delivery & Spreading in DeKalb, IL',
@@ -49,7 +49,7 @@ export const publishedRates=Object.freeze({standard:70,community:45});
 export function seo(slug,title,description,media=null,howTo=null){
  const url=canonicalUrl(slug),origin=WEBSITE_ORIGIN+'/';
  const areaServed=serviceCities.map(name=>({'@type':'City',name:name+', Illinois',containedInPlace:{'@type':'State',name:'Illinois'}}));
- const organization={'@type':['LocalBusiness','HomeAndConstructionBusiness'],'@id':origin+'#business',name:legalBusinessName,alternateName:brand,legalName:businessIdentity.legalName,url:origin,logo:origin+'assets/logo.jpg',telephone:'+1-'+businessIdentity.phoneDisplay,email:businessIdentity.email,image:[origin+'assets/logo.jpg',origin+'assets/neighbors-social.jpg'],openingHoursSpecification:{'@type':'OpeningHoursSpecification',dayOfWeek:businessIdentity.hours.days,opens:businessIdentity.hours.opens,closes:businessIdentity.hours.closes},...(profileLinks.length?{sameAs:profileLinks}:{}),contactPoint:{'@type':'ContactPoint',telephone:'+1-'+businessIdentity.phoneDisplay,contactType:'customer service',availableLanguage:'en'},description:'Owner-operated home and yard services based near DeKalb, Illinois, serving communities toward St. Charles. Fair hourly rates and agreed estimate caps.',hasMap:businessIdentity.googleReviewUrl.replace(/\/review$/,''),slogan:'We’re Here to Help.',areaServed};
+ const organization={'@type':['LocalBusiness','HomeAndConstructionBusiness'],'@id':origin+'#business',name:legalBusinessName,alternateName:brand,legalName:businessIdentity.legalName,url:origin,logo:origin+'assets/logo.jpg',telephone:'+1-'+businessIdentity.phoneDisplay,email:businessIdentity.email,address:{'@type':'PostalAddress',addressLocality:'DeKalb',addressRegion:'IL',postalCode:'60115',addressCountry:'US'},image:[origin+'assets/logo.jpg',origin+'assets/neighbors-social.jpg'],openingHoursSpecification:{'@type':'OpeningHoursSpecification',dayOfWeek:businessIdentity.hours.days,opens:businessIdentity.hours.opens,closes:businessIdentity.hours.closes},...(profileLinks.length?{sameAs:profileLinks}:{}),contactPoint:{'@type':'ContactPoint',telephone:'+1-'+businessIdentity.phoneDisplay,contactType:'customer service',availableLanguage:'en'},description:'Owner-operated home and yard services based near DeKalb, Illinois, serving communities toward St. Charles. Fair hourly rates and agreed estimate caps.',hasMap:businessIdentity.googleReviewUrl.replace(/\/review$/,''),slogan:'We’re Here to Help.',areaServed};
  const pageId=url+'#page',breadcrumbId=url+'#breadcrumb';
  const graph=[organization,{'@type':'WebSite','@id':origin+'#website',url:origin,name:brand,publisher:{'@id':organization['@id']},inLanguage:'en-US'},{'@type':slug==='careers'?'CollectionPage':'WebPage','@id':pageId,url,name:titles[slug]||title,description,isPartOf:{'@id':origin+'#website'},about:{'@id':organization['@id']},inLanguage:'en-US',...(slug?{breadcrumb:{'@id':breadcrumbId}}:{})}];
  if(media){const imageId=url+'#service-image';graph.push({'@type':'ImageObject','@id':imageId,url:WEBSITE_ORIGIN+media.src,contentUrl:WEBSITE_ORIGIN+media.src,width:media.width,height:media.height,caption:media.alt});graph.find(node=>node['@id']===pageId).primaryImageOfPage={'@id':imageId};}
