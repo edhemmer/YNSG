@@ -25,9 +25,9 @@ test('snow conditions keep every term in shorter wording',()=>{
  for(const term of ['2 inches','per visit','5 inches','drifted or packed','talk with you about the price','Salt and ice melt are not included','arrival times vary','mark driveway edges'])assert.ok(c.includes(term),term);
 });
 
-test('snow estimates are good for the season, others for 30 days',()=>{
+test('snow estimates are good for the season, others for 14 days',()=>{
  assert.equal(validDaysFor(['Snow Clearing'],new Date(2026,11,3)),148);
  assert.equal(validDaysFor(['Snow Clearing'],new Date(2026,9,1)),180);
- assert.equal(validDaysFor(['Lawn Care'],new Date(2026,11,3)),30);
+ assert.equal(validDaysFor(['Lawn Care'],new Date(2026,11,3)),14);
  assert.ok(defaultConditions(['Snow clearing'],false).includes('full snow season'));
 });

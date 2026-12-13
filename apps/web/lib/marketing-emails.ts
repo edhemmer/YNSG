@@ -7,10 +7,12 @@ import {emailLayout,emailButton,emailEscape,YNSG_EMAIL_IDENTITY} from '../../../
 // short, local, specific, and never a promise of price, availability or anything we don't offer.
 export const JOURNEYS=['welcome','quote_followup','customer_checkin','customer_anniversary','winback','monthly'] as const;
 export type Journey=typeof JOURNEYS[number];
+/** Journeys the owner manages here. Estimate follow-up moved to the estimate reminder emails. */
+export const ACTIVE_JOURNEYS=JOURNEYS.filter(j=>j!=='quote_followup');
 export type Audience='customer'|'prospect';
 export const JOURNEY_LABELS:Record<Journey,{title:string;detail:string}>={
  welcome:{title:'Welcome',detail:'The day after someone signs up (for example, a Service Saturday entry).'},
- quote_followup:{title:'Estimate follow-up',detail:'3 days after an estimate is sent, if it hasn’t been accepted yet.'},
+ quote_followup:{title:'Estimate follow-up',detail:'Retired: estimate reminders now go out at 48 hours, 72 hours, then a final note.'},
  customer_checkin:{title:'Customer check-in',detail:'About 3 weeks after a customer’s invoice.'},
  customer_anniversary:{title:'One-year thank-you',detail:'A year after a customer’s first job.'},
  winback:{title:'Second chance',detail:'60–120 days after a request or estimate that didn’t go ahead.'},

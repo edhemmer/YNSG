@@ -80,8 +80,8 @@ export function defaultConditions(services:string[],hourly:boolean){
  return [...picked,...timing,...general].map(l=>'• '+l).join('\n');
 }
 export const defaultPaymentTerms='Payment is due when the work is done. We accept Zelle and cash. Credit and debit card payments are coming soon; a processing fee of up to 3% will apply to credit cards only. All payments are final and non-refundable.';
-export const defaultValidDays=30;
-/** Snow estimates are good for the whole season (through April 30); everything else defaults to 30 days. Capped at the 180-day limit. */
+export const defaultValidDays=14;
+/** Snow estimates are good for the whole season (through April 30); everything else defaults to 14 days. Capped at the 180-day limit. */
 export function validDaysFor(services:string[],now=new Date()){
  if(!services.some(s=>/snow/i.test(s)))return defaultValidDays;
  const y=now.getMonth()>=4?now.getFullYear()+1:now.getFullYear();

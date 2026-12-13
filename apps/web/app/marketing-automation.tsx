@@ -2,7 +2,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {sessionFetch} from '../lib/session-fetch';
 import {automationSummary, type AutomationSummary} from '../lib/marketing-automation';
-import {JOURNEYS, JOURNEY_LABELS, type Journey} from '../lib/marketing-emails';
+import {ACTIVE_JOURNEYS, JOURNEY_LABELS, type Journey} from '../lib/marketing-emails';
 
 const friendly = (e: unknown, fallback: string) => e instanceof Error && e.message && !/^[\[{]/.test(e.message.trim()) && e.message.length < 200 ? e.message : fallback;
 const dateTime = (iso: string) => new Date(iso).toLocaleString('en-US', {timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
@@ -73,7 +73,7 @@ export default function MarketingAutomation({organization, owner}: {organization
     </details>}
     <h3>Emails</h3>
     <ul className="marketing-journeys">
-      {JOURNEYS.map(j => { const on = !data.journeysOff.includes(j); return <li key={j}>
+      {ACTIVE_JOURNEYS.map(j => { const on = !data.journeysOff.includes(j); return <li key={j}>
         <div><strong>{JOURNEY_LABELS[j].title}</strong><span className="marketing-detail">{JOURNEY_LABELS[j].detail}</span>{data.queued[j] ? <span className="marketing-detail">{data.queued[j]} waiting</span> : null}</div>
         <div className="marketing-journey-actions">
           <button className="secondary" onClick={() => setPreview(p => ({...p, journey: j}))} aria-pressed={preview.journey === j}>Preview</button>
@@ -84,7 +84,7 @@ export default function MarketingAutomation({organization, owner}: {organization
     {notice && <p role="status">{notice}</p>}
     <h3>Preview</h3>
     <div className="marketing-preview-controls">
-      <label>Email <select value={preview.journey} onChange={e => setPreview(p => ({...p, journey: e.target.value as Journey}))}>{JOURNEYS.map(j => <option key={j} value={j}>{JOURNEY_LABELS[j].title}</option>)}</select></label>
+      <label>Email <select value={preview.journey} onChange={e => setPreview(p => ({...p, journey: e.target.value as Journey}))}>{ACTIVE_JOURNEYS.map(j => <option key={j} value={j}>{JOURNEY_LABELS[j].title}</option>)}</select></label>
       <label>Version <select value={preview.audience} onChange={e => setPreview(p => ({...p, audience: e.target.value as 'customer' | 'prospect'}))}><option value="customer">Customer</option><option value="prospect">Prospect</option></select></label>
       <label>Month <select value={preview.month} onChange={e => setPreview(p => ({...p, month: Number(e.target.value)}))}>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select></label>
     </div>

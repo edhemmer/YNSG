@@ -18,7 +18,17 @@ export function estimateLinkUrl(origin:string,token:string){
 }
 
 export type EstimateEmailInput={company:string;recipient:string;name:string;address:string;mailingAddress?:string|null;title:string;services:string[];lines:EstimateDocLine[];totalCents:number;
- conditions:string;paymentTerms:string;validUntil:string;number:string;url:string;identity?:EmailIdentity};
+ conditions:string;paymentTerms:string;validUntil:string;number:string;url:string;identity?:EmailIdentity;
+ /** Follow-up sends of the same estimate: 1 at 48 hours, 2 a day later. Same link, same document. */
+ reminder?:1|2};
+
+/** Subject for both estimate reminders (the owner's wording). */
+export const ESTIMATE_REMINDER_SUBJECT='In case you didn’t see your earlier estimate';
+const openers={
+ 0:{html:'Thank you for the opportunity to earn your business. Your estimate is below. When you’re ready, you can accept it online in one step.',text:'Thank you for the opportunity to earn your business. Your estimate is below.'},
+ 1:{html:'We sent your estimate a couple of days ago and wanted to make sure it didn’t get lost in your inbox. Here it is again. When you’re ready, you can accept it online in one step.',text:'We sent your estimate a couple of days ago and wanted to make sure it didn’t get lost in your inbox. Here it is again.'},
+ 2:{html:'Just a quick follow-up on the estimate we sent you. Everything is below, and you can accept it online in one step whenever you’re ready.',text:'Just a quick follow-up on the estimate we sent you. Everything is below.'},
+} as const;
 
 /** Fragment actions the estimate page understands: open at the approval form, or at the decline step. */
 export const estimateActionUrl=(url:string,action:'accept'|'decline')=>url+'&action='+action;
@@ -49,19 +59,58 @@ export function estimateMessage(d:EstimateEmailInput){
  const phone=(d.identity as {phone?:string}|undefined)?.phone;
  const reach=phone?`reply to this email or call ${phone}`:'reply to this email';
  const reachHtml=phone?`reply to this email or call <span style="white-space:nowrap">${emailEscape(phone)}</span>`:'reply to this email';
- const html=emailLayout(d.company,d.title,`Your ${d.title.toLowerCase()} from ${d.company}: ${money(d.totalCents)}`,
-  `<p style="margin:0 0 14px">Hi ${emailEscape(first)},</p><p style="margin:0 0 26px">Thank you for the opportunity to earn your business. Your estimate is below. When you’re ready, you can accept it online in one step.</p>`
+ const opener=openers[d.reminder??0];
+ const preview=d.reminder?`Your ${d.title.toLowerCase()} is still open: ${money(d.totalCents)}, good through ${until}.`:`Your ${d.title.toLowerCase()} from ${d.company}: ${money(d.totalCents)}`;
+ const html=emailLayout(d.company,d.title,preview,
+  `<p style="margin:0 0 14px">Hi ${emailEscape(first)},</p><p style="margin:0 0 26px">${emailEscape(opener.html)}</p>`
   +details+table
   +emailButton('Accept estimate',acceptUrl)
   +emailTextLink('Not moving forward?','Decline this estimate',declineUrl)
   +(items.length?list:'')
   +pay
   +`<p style="margin:26px 0 0">Questions or changes? Just ${reachHtml}.</p>`,d.identity);
- const text=emailSignedText([`Hi ${first},`,'Thank you for the opportunity to earn your business. Your estimate is below.',`${d.title} (Estimate ${d.number})`,...(multi?[`Services: ${d.services.join(', ')}`]:[]),
+ const text=emailSignedText([`Hi ${first},`,opener.text,`${d.title} (Estimate ${d.number})`,...(multi?[`Services: ${d.services.join(', ')}`]:[]),
   ...(mailing?[`Prepared for ${d.name}, ${mailing}`,...(d.address?[`Service location: ${d.address}`]:[])]:[`Prepared for ${d.name}${d.address?`, ${d.address}`:''}`]),`Good through ${until}`,...d.lines.map(l=>priced?`${l.description}: ${money(l.cents!)}`:`- ${l.description}`),`Estimate total: ${money(d.totalCents)}`,
   `Accept your estimate: ${acceptUrl}`,`Not moving forward? Decline it here: ${declineUrl}`,...(d.conditions?['Good to know:',d.conditions]:[]),...(d.paymentTerms?['Payment:',d.paymentTerms]:[]),
   `Questions or changes? Just ${reach}.`].join('\n\n'),d.identity);
- return {to:d.recipient,subject:`${d.title} from ${d.company}`,body:text,html};
+ return {to:d.recipient,subject:d.reminder?ESTIMATE_REMINDER_SUBJECT:`${d.title} from ${d.company}`,body:text,html};
+}
+
+export type EstimateFinalNoteInput={company:string;recipient:string;name:string;title:string;services:string[];totalCents:number;validDays:number;validUntil:string;number:string;url:string;identity?:EmailIdentity};
+
+/** How long the estimate is good, in plain words: snow covers the season; everything else counts days. */
+export function estimateGoodFor(services:string[],validDays:number,until:string){
+ if(services.some(s=>/snow/i.test(s)))return `good for the full snow season, through ${until}`;
+ return `good for ${validDays} day${validDays===1?'':'s'}, through ${until}`;
+}
+
+/** Last note in the reminder sequence (a day after the second reminder). Nothing is sent after it. */
+export function estimateFinalNoteMessage(d:EstimateFinalNoteInput){
+ const first=d.name.trim().split(/\s+/)[0]||'there';
+ const until=new Date(d.validUntil).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
+ const goodFor=estimateGoodFor(d.services,d.validDays,until);
+ const job=d.title.replace(/\s*estimate$/i,'').trim().toLowerCase();
+ const what=job&&job!=='multi-service'?`your ${job} estimate`:'your estimate';
+ const phone=(d.identity as {phone?:string}|undefined)?.phone;
+ const reach=phone?`reply to this email or call ${phone}`:'reply to this email';
+ const reachHtml=phone?`reply to this email or call <span style="white-space:nowrap">${emailEscape(phone)}</span>`:'reply to this email';
+ const ink='#10283c',muted='#5d6b74',rule='#e4e0d6';
+ const row=(label:string,value:string,strong=false)=>`<tr><td class="mail-row mail-muted" width="38%" style="width:38%;padding:10px 12px 10px 0;border-bottom:1px solid ${rule};font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:${muted}">${emailEscape(label)}</td><td class="mail-row" style="padding:10px 0;border-bottom:1px solid ${rule};font-size:16px;line-height:1.5${strong?`;font-weight:bold;color:${ink}`:''}">${emailEscape(value)}</td></tr>`;
+ const summary=`<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 28px;border-top:1px solid ${rule}">`
+  +row('Estimate',`${d.title} (${d.number})`)+row('Total',money(d.totalCents),true)+`</table>`;
+ const acceptUrl=estimateActionUrl(d.url,'accept'),declineUrl=estimateActionUrl(d.url,'decline');
+ const html=emailLayout(d.company,'Questions about your estimate?',`Your estimate is ${goodFor}.`,
+  `<p style="margin:0 0 14px">Hi ${emailEscape(first)},</p>`
+  +`<p style="margin:0 0 14px">We haven’t heard back about ${emailEscape(what)}, so this is the last note we’ll send about it.</p>`
+  +`<p style="margin:0 0 14px">If you have any questions, or would like to change anything, just ${reachHtml}. We’re happy to help.</p>`
+  +`<p style="margin:0 0 26px">Your estimate is ${emailEscape(goodFor)}.</p>`
+  +summary
+  +emailButton('Review and accept',acceptUrl)
+  +emailTextLink('Decided not to go ahead?','Let us know here',declineUrl),d.identity);
+ const text=emailSignedText([`Hi ${first},`,`We haven’t heard back about ${what}, so this is the last note we’ll send about it.`,
+  `If you have any questions, or would like to change anything, just ${reach}. We’re happy to help.`,`Your estimate is ${goodFor}.`,
+  `${d.title} (Estimate ${d.number}): ${money(d.totalCents)}`,`Review and accept: ${acceptUrl}`,`Decided not to go ahead? Let us know here: ${declineUrl}`].join('\n\n'),d.identity);
+ return {to:d.recipient,subject:'Questions about your estimate?',body:text,html};
 }
 
 export function estimateApprovedMessage(d:{company:string;to:string;name:string;address:string;title:string;totalCents:number;signer:string;ownerUrl:string;identity?:EmailIdentity}){
