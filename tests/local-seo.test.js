@@ -33,7 +33,8 @@ test('Local business identity and geography are consistent across indexable page
     assert.equal(graph.find(node => node['@type'] === 'WebPage').url, canonicalUrl(slug));
     assert.ok(!('aggregateRating' in business));
     assert.ok(!('review' in business));
-    assert.ok(!('address' in business), 'Do not invent a business street address');
+    assert.deepEqual(business.address,{'@type':'PostalAddress',addressLocality:'DeKalb',addressRegion:'IL',postalCode:'60115',addressCountry:'US'},'Service-area business: city and ZIP only');
+    assert.ok(!('streetAddress' in business.address), 'Never publish a street address in search data');
     assert.deepEqual(business.image,[WEBSITE_ORIGIN+'/assets/logo.jpg',WEBSITE_ORIGIN+'/assets/neighbors-social.jpg']);
     assert.equal(business.priceRange,undefined,'Public SEO must not disclose private billing rates');
     const confirmed=[...businessIdentity.profiles,...Object.values(businessIdentity.social)].filter(Boolean);
