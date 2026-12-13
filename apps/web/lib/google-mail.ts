@@ -21,7 +21,7 @@ import { invoicePdf } from "./invoice-pdf";
 import { invoiceDocument } from "./invoice-document";
 import { paidInvoiceMessage } from "./paid-invoice-message";
 import { invoiceMessage } from "./invoice-message";
-import {estimateMessage,estimateApprovedMessage,estimateDeclinedMessage,estimateLinkToken,estimateLinkUrl} from "./estimate-message";
+import {estimateMessage,estimateFinalNoteMessage,estimateApprovedMessage,estimateDeclinedMessage,estimateLinkToken,estimateLinkUrl} from "./estimate-message";
 import {estimateNumber,tidyCity,tidyState} from "./estimate-document";
 import { requestDeclinedMessage } from "./request-message";
 import { ownerRequestEmail } from "../../../lib/owner-request-email.js";
@@ -32,6 +32,22 @@ type Intent = {
   lease_token: string;
   payload: Record<string, unknown>;
 };
+// Everything an estimate email (first send or reminder) shows, read fresh for the version being sent.
+async function estimateEmailBase(db:SupabaseClient,org:string,quoteId:string,version:number,recipient:unknown){
+  const doc=await db.from("estimate_documents").select("title,services,lines,total_cents,conditions,payment_terms,valid_days,recipient").eq("organization_id",org).eq("quote_id",quoteId).eq("version",version).maybeSingle();
+  if(doc.error||!doc.data||doc.data.recipient!==recipient)return null;
+  const quote=await db.from("quotes").select("request_id,customer_id").eq("organization_id",org).eq("id",quoteId).single();
+  if(quote.error)return null;
+  // Landlords: the estimate goes to their mailing address; the work address stays the service location.
+  const owner=await db.from("customers").select("mailing_street,mailing_city,mailing_region,mailing_postal_code").eq("organization_id",org).eq("id",quote.data.customer_id).maybeSingle();
+  const m=owner.error?null:owner.data;
+  const mailingAddress=m?.mailing_street?[m.mailing_street,m.mailing_city,[m.mailing_region,m.mailing_postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", "):null;
+  const request=await db.from("service_requests").select("original_submission").eq("organization_id",org).eq("id",quote.data.request_id).single();
+  if(request.error||!request.data?.original_submission)return null;
+  const submission=request.data.original_submission;
+  return {doc:doc.data,mailingAddress,name:String(submission.name||''),
+    address:[submission.street,submission.city&&tidyCity(String(submission.city)),submission.state&&tidyState(String(submission.state))].filter(Boolean).join(", ")};
+}
 function invoicePayUrl(organization:string,invoice:string){const origin=process.env.APP_ORIGIN;if(!origin)return undefined;try{const url=new URL('/invoice',origin);if(url.protocol!=='https:')return undefined;url.search=new URLSearchParams({organization,invoice,return:'account'}).toString();return url.toString();}catch{return undefined;}}
 export async function dispatchGoogleMail(org: string, db: SupabaseClient) {
   const config = await db
@@ -94,28 +110,31 @@ export async function dispatchGoogleMail(org: string, db: SupabaseClient) {
         ({to,subject,body,html} = rendered);
         if(item.kind === "invoice.delivery") attachment = {filename:`invoice-${document.number}.pdf`,bytes:await invoicePdf(document)};
       } catch { continue; }
-    } else if (item.kind === "quote.published") {
-      // Customer estimate with a private approval link, issued under this outbox lease.
+    } else if (item.kind === "quote.published" || item.kind === "quote.reminder" || item.kind === "quote.final_note") {
+      // Customer estimate with a private approval link. The first email issues the link under this outbox
+      // lease; reminders carry that same link (derived from the original email), never a new one.
       const version=Number(item.payload.version);
-      const doc=await db.from("estimate_documents").select("title,services,lines,total_cents,conditions,payment_terms,recipient").eq("organization_id",org).eq("quote_id",item.object_id).eq("version",version).maybeSingle();
-      if(doc.error||!doc.data||doc.data.recipient!==item.payload.recipient)continue;
-      const quote=await db.from("quotes").select("request_id,customer_id").eq("organization_id",org).eq("id",item.object_id).single();
-      if(quote.error)continue;
-      // Landlords: the estimate goes to their mailing address; the work address stays the service location.
-      const owner=await db.from("customers").select("mailing_street,mailing_city,mailing_region,mailing_postal_code").eq("organization_id",org).eq("id",quote.data.customer_id).maybeSingle();
-      const m=owner.error?null:owner.data;
-      const mailingAddress=m?.mailing_street?[m.mailing_street,m.mailing_city,[m.mailing_region,m.mailing_postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", "):null;
-      const request=await db.from("service_requests").select("original_submission").eq("organization_id",org).eq("id",quote.data.request_id).single();
-      if(request.error||!request.data?.original_submission)continue;
-      let tokenValue:string;
-      try{tokenValue=estimateLinkToken(org,item.id,process.env.GOOGLE_TOKEN_ENCRYPTION_KEY||"");}catch{continue;}
-      const issued=await db.rpc("issue_estimate_link",{p_org:org,p_outbox:item.id,p_lease:item.lease_token,p_hash:hash(tokenValue)});
-      if(issued.error)continue;
-      const submission=request.data.original_submission;
-      try{({to,subject,body,html}=estimateMessage({company:config.data.settings.displayName,recipient:issued.data.recipient,name:String(submission.name||''),
-        address:[submission.street,submission.city&&tidyCity(String(submission.city)),submission.state&&tidyState(String(submission.state))].filter(Boolean).join(", "),mailingAddress,title:doc.data.title,services:doc.data.services,lines:doc.data.lines,
-        totalCents:doc.data.total_cents,conditions:doc.data.conditions,paymentTerms:doc.data.payment_terms,validUntil:issued.data.expiresAt,
-        number:estimateNumber(item.object_id,version),url:estimateLinkUrl(process.env.APP_ORIGIN!,tokenValue),identity}));}catch{continue;}
+      const base=await estimateEmailBase(db,org,item.object_id,version,item.payload.recipient);
+      if(!base)continue;
+      const key=process.env.GOOGLE_TOKEN_ENCRYPTION_KEY||"";
+      let tokenValue:string,issued;
+      if(item.kind==="quote.published"){
+        try{tokenValue=estimateLinkToken(org,item.id,key);}catch{continue;}
+        issued=await db.rpc("issue_estimate_link",{p_org:org,p_outbox:item.id,p_lease:item.lease_token,p_hash:hash(tokenValue)});
+      }else{
+        if(typeof item.payload.source!=="string")continue;
+        try{tokenValue=estimateLinkToken(org,item.payload.source,key);}catch{continue;}
+        issued=await db.rpc("estimate_reminder_link",{p_org:org,p_outbox:item.id,p_lease:item.lease_token,p_hash:hash(tokenValue)});
+      }
+      if(issued.error||!issued.data)continue;
+      const common={company:config.data.settings.displayName,recipient:issued.data.recipient,name:base.name,title:base.doc.title,services:base.doc.services,totalCents:base.doc.total_cents,
+        validUntil:issued.data.expiresAt,number:estimateNumber(item.object_id,version),identity};
+      try{
+        const url=estimateLinkUrl(process.env.APP_ORIGIN!,tokenValue);
+        if(item.kind==="quote.final_note")({to,subject,body,html}=estimateFinalNoteMessage({...common,validDays:Number(issued.data.validDays)||base.doc.valid_days,url}));
+        else ({to,subject,body,html}=estimateMessage({...common,address:base.address,mailingAddress:base.mailingAddress,lines:base.doc.lines,conditions:base.doc.conditions,paymentTerms:base.doc.payment_terms,url,
+          ...(item.kind==="quote.reminder"?{reminder:(Number(item.payload.step)===2?2:1) as 1|2}:{})}));
+      }catch{continue;}
     } else if (item.kind === "quote.owner_approved") {
       const notice=await db.rpc("estimate_approval_notice",{p_org:org,p_outbox:item.id});
       if(notice.error||!notice.data?.requestId)continue;

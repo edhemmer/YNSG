@@ -616,5 +616,11 @@
    "historyVersion": "20261005123109"
   }
  ],
- "pendingUnappliedMigrations": []
+ "pendingUnappliedMigrations": [
+  {
+   "file": "20261212120000_estimate_reminders.sql",
+   "name": "estimate_reminders",
+   "status": "not_applied_to_connected_supabase"
+  }
+ ]
 }

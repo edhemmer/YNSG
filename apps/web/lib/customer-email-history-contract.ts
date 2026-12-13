@@ -5,7 +5,7 @@ export const emailHistory=z.object({items:z.array(z.object({channel:z.enum(['ser
 export type EmailHistory=z.infer<typeof emailHistory>;
 // Plain-language names for the service emails a customer can receive.
 export const SERVICE_EMAIL_LABELS:Record<string,string>={
- 'request.customer_receipt':'Request received','request.declined':'Request declined','quote.published':'Estimate sent',
+ 'request.customer_receipt':'Request received','request.declined':'Request declined','quote.published':'Estimate sent','quote.reminder':'Estimate reminder','quote.final_note':'Estimate final note',
  'appointment.confirmation':'Appointment confirmed','appointment.reminder':'Appointment reminder','appointment.canceled':'Appointment canceled',
  'appointment.declined_service':'Service declined','appointment.declined_time':'Requested time declined','appointment.reschedule_requested':'Reschedule request',
  'appointment.delay_notice':'Running-late notice','invoice.delivery':'Invoice sent','invoice.issued':'Invoice sent','invoice.paid':'Payment receipt',
