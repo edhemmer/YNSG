@@ -12,3 +12,13 @@ test('two franchise businesses share one sender while each customer reply goes t
 test('central approval becomes unusable when the platform sender changes or credentials disappear',()=>{
  assert.equal(centralReady(env.TRANSACTIONAL_EMAIL_FROM,env),true);assert.equal(centralReady(env.TRANSACTIONAL_EMAIL_FROM,{...env,RESEND_API_KEY:''}),false);assert.equal(centralReady(env.TRANSACTIONAL_EMAIL_FROM,{...env,TRANSACTIONAL_EMAIL_FROM:'Other <other@notify.example.invalid>'}),false);
 });
+test('customer email sends a hidden copy to the business inbox; owner and marketing email do not',async()=>{
+ const sent:any[]=[];
+ const transport=(async(_url:unknown,input:any)=>{sent.push(JSON.parse(input.body));return Response.json({id:'synthetic-'+sent.length})}) as typeof fetch;
+ const org='20000000-0000-4000-8000-000000000001',id='70000000-0000-4000-8000-000000000002';
+ await sendCentralEmail(org,id,{to:'customer@example.invalid',replyTo:'info@yourneighborhoodserviceguy.com',subject:'Your estimate',body:'b',html:'<p>b</p>'},transport,env);
+ await sendCentralEmail(org,id,{to:'Info@YourNeighborhoodServiceGuy.com',replyTo:'info@yourneighborhoodserviceguy.com',subject:'New request',body:'b',html:'<p>b</p>'},transport,env);
+ await sendCentralEmail(org,id,{to:'edhemmer@gmail.com',replyTo:'info@yourneighborhoodserviceguy.com',subject:'Estimate approved',body:'b',html:'<p>b</p>'},transport,env);
+ await sendCentralEmail(org,id,{to:'customer@example.invalid',replyTo:'info@yourneighborhoodserviceguy.com',subject:'Monthly',body:'b',html:'<p>b</p>',headers:{'List-Unsubscribe':'<https://example.invalid/u>'}} as any,transport,env);
+ assert.deepEqual(sent.map(v=>v.bcc),[['info@yourneighborhoodserviceguy.com'],undefined,undefined,undefined]);
+});
