@@ -115,3 +115,11 @@ test('the primary step-one button goes straight to contact details and picking a
  assert.equal(h.form.querySelector('input[name=ownsProperty]').required,false);
  h.dom.window.close();
 });
+test('popular job buttons tick the same job as the full list and show when picked',()=>{
+ const h=harness(),chip=[...h.form.querySelectorAll('.quick-job')].find(b=>b.textContent==='Junk removal');
+ assert.ok(chip);chip.click();assert.equal(chip.getAttribute('aria-pressed'),'true');
+ assert.match(h.form.querySelector('#selected-service-list').textContent,/Junk removal & haul-away/);
+ chip.click();assert.equal(chip.getAttribute('aria-pressed'),'false');assert.equal(h.form.querySelectorAll('#selected-service-list li').length,0);
+ assert.equal(h.form.querySelectorAll('.quick-job').length,4);
+ h.dom.window.close();
+});

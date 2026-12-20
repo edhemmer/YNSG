@@ -13,7 +13,7 @@ test('service request clearly allows guest use and labels optional customer acco
 test('contact option offers a call back and keeps the single call line at the top of the form',()=>{
  assert.match(page,/Have a question\?/);
  assert.match(page,/we’ll call you back/);
- assert.match(readFileSync(new URL('../site/pages/form.html',import.meta.url),'utf8'),/booking-call-line[^>]*>Rather talk to someone\? Call or text <a href="tel:\+18156801775">/);
+ assert.match(readFileSync(new URL('../site/pages/form.html',import.meta.url),'utf8'),/booking-call-line[^>]*>Rather not fill this out\? <a href="#request-callback" data-open-callback>Leave your number and we’ll call you<\/a>, or call or text <a href="tel:\+18156801775">/);
  assert.doesNotMatch(page,/href="tel:/);
  assert.match(css,/request-side-group\+\.request-side-group/);
 });

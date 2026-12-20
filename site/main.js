@@ -66,7 +66,7 @@ if(form){
       const count=[...selected.values()].filter(item=>item.service===service).length;
       group.querySelector('.category-count').textContent=count ? `${count} selected` : '';
     }
-    form.querySelector('#service-count').textContent=selected.size ? `${selected.size} ${selected.size===1?'job':'jobs'} selected.` : 'No jobs ticked yet. Open a category above, or just describe the work in the note below.';
+    form.querySelector('#service-count').textContent=selected.size ? `${selected.size} ${selected.size===1?'job':'jobs'} selected.` : 'No jobs ticked yet. That’s fine if you described the job above.';
     description.required = [...selected.values()].some(x=>x.service === 'Something else');
     form.querySelector('label[for="description"] .optional').textContent=description.required?'Required for another job':'Optional';
     description.minLength = description.required ? 10 : 0;
@@ -103,6 +103,25 @@ if(form){
     group.append(heading,choices);groups.append(group);categoryGroups.set(service,group);
   }
   form.querySelector('#service-count').tabIndex=-1;
+  // One-tap shortcuts to the most requested jobs; each toggles the same checkbox as the full list.
+  const quick=form.querySelector('#quick-jobs');
+  if(quick){
+    const popular=[['Several small jobs','Help around the home','Several small jobs'],['Junk removal','Cleanout & removal','Junk removal & haul-away'],['Leaf cleanup','Lawn care','Leaf management'],['Grab bars & accessibility','Accessibility help','Grab bar installation']];
+    const chips=[];
+    for(const [label,service,task] of popular){
+      const box=checkboxes.get(key(service,task));if(!box)continue;
+      const chip=document.createElement('button');chip.type='button';chip.className='quick-job';chip.textContent=label;chip.setAttribute('aria-pressed','false');
+      chip.addEventListener('click',()=>box.click());
+      chips.push([chip,service,task]);quick.append(chip);
+    }
+    const sync=()=>{for(const [chip,service,task] of chips)chip.setAttribute('aria-pressed',String(selected.has(key(service,task))));};
+    form.addEventListener('request-services-changed',sync);sync();
+  }
+  // "Leave your number" opens the short call-back form instead of this one.
+  for(const link of document.querySelectorAll('[data-open-callback]'))link.addEventListener('click',event=>{
+    const box=document.querySelector('#request-callback details');if(!box)return;
+    event.preventDefault();box.open=true;box.scrollIntoView?.({block:'start',behavior:'smooth'});box.querySelector('input')?.focus({preventScroll:true});
+  });
   const choose=(service,task='')=>{
     if(!Object.hasOwn(tasks,service))return;
     categoryGroups.get(service).open=true;
