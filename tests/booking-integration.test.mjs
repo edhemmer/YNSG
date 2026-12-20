@@ -53,7 +53,7 @@ test('homepage categories open exact groups without selecting unrequested jobs',
 });
 
 test('exact homepage jobs arrive selected, reject invalid tasks and remain one request',()=>{
- const query=new URLSearchParams();query.append('job',JSON.stringify({service:'Lawn care',task:'Mowing'}));query.append('job',JSON.stringify({service:'Help around the home',task:'Furniture assembly'}));query.append('job',JSON.stringify({service:'Lawn care',task:'Invented task'}));query.append('job','broken');const h=harness([], '?'+query);assert.equal(h.form.querySelectorAll('.service-option input:checked').length,2);assert.match(h.form.querySelector('#selected-service-list').textContent,/Furniture assembly/);assert.equal(h.stage(),2);assert.match(h.form.querySelector('#time-heading').textContent,/Step 2/);h.click('#calendar-clear');assert.equal(h.stage(),3);assert.match(h.form.querySelector('#booking-summary').textContent,/2 jobs/);h.dom.window.close();
+ const query=new URLSearchParams();query.append('job',JSON.stringify({service:'Lawn care',task:'Mowing'}));query.append('job',JSON.stringify({service:'Help around the home',task:'Furniture assembly'}));query.append('job',JSON.stringify({service:'Lawn care',task:'Invented task'}));query.append('job','broken');const h=harness([], '?'+query);assert.equal(h.form.querySelectorAll('.service-option input:checked').length,2);assert.match(h.form.querySelector('#selected-service-list').textContent,/Furniture assembly/);assert.equal(h.stage(),2);assert.match(h.form.querySelector('#time-heading').textContent,/When should we come/);h.click('#calendar-clear');assert.equal(h.stage(),3);assert.match(h.form.querySelector('#booking-summary').textContent,/2 jobs/);h.dom.window.close();
 });
 
 test('job handoff merges drafts but cannot alter an uncertain submission',()=>{
@@ -97,4 +97,21 @@ test('mobile category layout keeps one-line View jobs and room for long category
  const css=readFileSync(new URL('../site/booking.css',import.meta.url),'utf8');
  assert.match(css,/grid-template-columns:minmax\(0,1fr\) auto 24px/);
  assert.match(css,/\.booking-card \.request-category > summary \.category-action\{[\s\S]*?white-space:nowrap/);
+});
+test('a customer can skip the job list, describe the work, go straight to contact details and send without the optional owner answer',async()=>{
+ const h=harness([true]);
+ h.click('#booking-skip-time');assert.equal(h.stage(),1);assert.match(h.form.querySelector('#form-message').textContent,/describe what you need/);
+ h.form.querySelector('#description').value='Short';h.click('#booking-skip-time');assert.equal(h.stage(),1);
+ h.form.querySelector('#description').value='Hang two synthetic shelves in the garage';h.click('#booking-skip-time');assert.equal(h.stage(),3);
+ h.details();for(const input of h.form.querySelectorAll('input[name=ownsProperty]'))input.checked=false;
+ await h.submit();assert.equal(h.bodies.length,1);
+ const body=JSON.parse(h.bodies[0]);assert.deepEqual(body.services,[{service:'Something else',task:'Describe below'}]);assert.equal(body.description,'Hang two synthetic shelves in the garage');assert.equal(Object.hasOwn(body,'preferredTime')?body.preferredTime:'','');assert.ok(!body.ownsProperty);
+ h.dom.window.close();
+});
+test('the primary step-one button goes straight to contact details and picking a time stays available',()=>{
+ const h=harness();h.choose('Mowing');
+ assert.match(h.form.querySelector('#booking-skip-time').textContent,/Next: Your contact info/);assert.ok(h.form.querySelector('#booking-skip-time').classList.contains('button-dark'));
+ h.click('#booking-services-next');assert.equal(h.stage(),2);h.click('[data-booking-back="1"]');h.click('#booking-skip-time');assert.equal(h.stage(),3);
+ assert.equal(h.form.querySelector('input[name=ownsProperty]').required,false);
+ h.dom.window.close();
 });

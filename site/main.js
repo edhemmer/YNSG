@@ -66,7 +66,7 @@ if(form){
       const count=[...selected.values()].filter(item=>item.service===service).length;
       group.querySelector('.category-count').textContent=count ? `${count} selected` : '';
     }
-    form.querySelector('#service-count').textContent=selected.size ? `${selected.size} ${selected.size===1?'job':'jobs'} selected.` : 'No jobs selected yet. Open a category above to choose what you need.';
+    form.querySelector('#service-count').textContent=selected.size ? `${selected.size} ${selected.size===1?'job':'jobs'} selected.` : 'No jobs ticked yet. Open a category above, or just describe the work in the note below.';
     description.required = [...selected.values()].some(x=>x.service === 'Something else');
     form.querySelector('label[for="description"] .optional').textContent=description.required?'Required for another job':'Optional';
     description.minLength = description.required ? 10 : 0;
@@ -182,7 +182,7 @@ if(form){
     draftNote.hidden=true;clearDraft.hidden=true;message.textContent='Saved details cleared. You can start a new request.';form.querySelector('#service-heading').focus();
   });
 
-  const journey=bookingJourney({form,resumeSelected:selected.size>0,services:()=>[...selected.values()],requestData:()=>pendingSubmission?.data||Object.fromEntries(new FormData(form))});
+  const journey=bookingJourney({form,describeOnly:()=>{if(selected.size||description.value.trim().length<10)return false;choose('Something else','Describe below');return selected.size>0;},resumeSelected:selected.size>0,services:()=>[...selected.values()],requestData:()=>pendingSubmission?.data||Object.fromEntries(new FormData(form))});
   const heroCopy=(()=>{const hero=document.querySelector('.booking-hero');return hero?{heading:hero.querySelector('h1'),intro:hero.querySelector('p:not(.overline)'),headingText:hero.querySelector('h1').textContent,introText:hero.querySelector('p:not(.overline)').textContent}:null;})();
   if(selected.size&&!pendingSubmission){const hero=document.querySelector('.booking-hero');if(hero){hero.querySelector('h1').textContent='Continue your service request';hero.querySelector('p:not(.overline)').textContent=journey.currentStep()===2?'Your jobs are selected. Choose a preferred time or have us arrange one, then add your details.':'Your jobs are selected. Add a short note about the other work so we can review it with you.';}}
   addressCheck(form);

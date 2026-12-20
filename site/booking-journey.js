@@ -1,5 +1,6 @@
 // Keep the existing form and delivery contracts while presenting one stage at a time.
-export function bookingJourney({form,services,requestData,resumeSelected=false}){
+// describeOnly: when nothing is ticked but the note describes the work, file it as "Something else".
+export function bookingJourney({form,services,requestData,resumeSelected=false,describeOnly=()=>false}){
  const progress=form.querySelector('.booking-progress'),stages=[...form.querySelectorAll('[data-stage]')];
  if(!progress||stages.length!==3)return {refresh(){}};
  let step=1,arrange=false,hadTime=false,lastReview='',picking=false,dismissedStart='',confirmShown=false;
@@ -10,7 +11,7 @@ export function bookingJourney({form,services,requestData,resumeSelected=false})
  const noteEdit=form.ownerDocument.createElement('button');noteEdit.type='button';noteEdit.className='booking-text-button';noteEdit.textContent='Edit jobs';noteEdit.hidden=true;noteHome.before(noteEdit);
  noteEdit.addEventListener('click',()=>{if(!locked()){noteOnly=false;show(1);refresh();}});
  function serviceView(){if(!services().length)noteOnly=false;servicePicker.hidden=Boolean(noteOnly);noteEdit.hidden=!noteOnly;noteEdit.disabled=locked();serviceHeading.textContent=noteOnly?'A note about your other job':originalHeading;serviceIntro.textContent=noteOnly?'Your jobs are selected. Tell us a little about the other work before choosing a time.':originalIntro;}
- function placeNote(){if(!detailsNote)return;const target=step===1&&description.required?noteHome.parentNode:detailsNote;if(workNote.parentNode===target)return;if(step===1&&description.required)noteHome.after(workNote);else detailsNote.append(workNote);}
+ function placeNote(){if(!detailsNote)return;const target=step===1?noteHome.parentNode:detailsNote;if(workNote.parentNode===target)return;if(step===1)noteHome.after(workNote);else detailsNote.append(workNote);}
  const friendlyTime=text=>{const m=/(\d{4})-(\d{2})-(\d{2}) at (\d{2}):(\d{2})/.exec(text);if(!m)return text;const when=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12));if(Number.isNaN(when.getTime()))return text;const day=when.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}),hour=+m[4],clock=((hour+11)%12+1)+':'+m[5]+' '+(hour<12?'AM':'PM');return day+' at '+clock+'.';};
  const locked=()=>form.dataset.deliveryUnknown==='true'||form.getAttribute('aria-busy')==='true'||form.dataset.appointmentHolding==='true';
  const farmDay=()=>services().some(job=>job.service==='Farm hand services');
@@ -36,7 +37,7 @@ export function bookingJourney({form,services,requestData,resumeSelected=false})
   const fingerprint=JSON.stringify([step,jobs,data.preferredTime||'',selected,arrange,locked()]);
   if(fingerprint!==lastReview){lastReview=fingerprint;
   const heading=doc.createElement('strong');heading.textContent=(step===2?'Your selected jobs · ':'Your request · ')+jobs.length+' '+(jobs.length===1?'job':'jobs');
-  const list=doc.createElement('ul');for(const job of jobs){const item=doc.createElement('li');item.textContent=job.service+': '+(job.task||'Details to review');list.append(item);}
+  const list=doc.createElement('ul');for(const job of jobs){const item=doc.createElement('li');const note=description.value.trim();item.textContent=job.service==='Something else'?(note?'Your note: '+(note.length>90?note.slice(0,90)+'…':note):'Another job (described in your note)'):job.service+': '+(job.task||'Details to review');list.append(item);}
   const time=doc.createElement('p');time.textContent=farmDay()?'Farm hand help · four-hour minimum. We’ll contact you to arrange the work, price, date and hours.':step===2&&!selected&&!arrange?'Choose how you’d like to set your time.':data.preferredTime?'Your time: '+friendlyTime(data.preferredTime)+' We’ll confirm it with you.':'We’ll arrange a time with you';
   const note=doc.createElement('p');note.className='tiny';note.textContent=step===2?'Nothing is sent until you press Send appointment request.':'One combined request. We’ll confirm the work, price and appointment with you.';
   const edit=doc.createElement('button');edit.type='button';edit.className='booking-text-button booking-edit-jobs';edit.textContent='Edit jobs';edit.disabled=locked();edit.addEventListener('click',()=>{if(!locked()){noteOnly=false;show(1);refresh();}});
@@ -54,7 +55,7 @@ export function bookingJourney({form,services,requestData,resumeSelected=false})
  }
  function advance(){
   if(locked())return;
-  if(step===1){if(!services().length){message.textContent='Choose at least one job to continue.';form.querySelector('#service-count').focus();return;}
+  if(step===1){if(!services().length&&!describeOnly()){message.textContent='Choose at least one job to continue, or describe what you need in the note.';form.querySelector('#service-count').focus();return;}
    const description=form.querySelector('#description');if(!description.checkValidity()){description.reportValidity();return;}
    if(farmDay()){arrange=true;hadTime=false;message.textContent='';show(3);refresh();return;}
   }else if(step===2&&!form.dataset.appointmentStart&&!arrange){message.textContent='Choose an open time, or ask us to arrange one.';return;}
@@ -64,7 +65,7 @@ export function bookingJourney({form,services,requestData,resumeSelected=false})
  form.querySelector('#booking-services-next').addEventListener('click',advance);
  form.querySelector('#booking-skip-time').addEventListener('click',()=>{
   if(locked())return;
-  if(!services().length){message.textContent='Choose at least one job to continue.';form.querySelector('#service-count').focus();return;}
+  if(!services().length&&!describeOnly()){message.textContent='Choose at least one job to continue, or describe what you need in the note.';form.querySelector('#service-count').focus();return;}
   const description=form.querySelector('#description');if(!description.checkValidity()){description.reportValidity();return;}
   // No slot is reserved; the owner will contact the customer to arrange a visit.
   if(form.dataset.appointmentStart){message.textContent='You already selected a time. Go to the time step to change it.';show(2);return;}
