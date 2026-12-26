@@ -23,6 +23,8 @@ try{
    console.log("Checking field journey",engine,width,theme);const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});page.setDefaultTimeout(12000);page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
    await page.addInitScript(theme=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.dataset.theme=theme),theme);
    await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin||url.pathname.startsWith('/api/'))throw Error('Unexpected network request: '+url.pathname);return route.continue();});
+   // The sample company is open Monday to Friday. Pin a weekday so this check does not fail on weekend runs.
+   await page.clock.install({time:new Date('2026-12-28T17:00:00Z')});
    await page.goto(origin+'/owner/practice');await page.locator('.request-summary-card').first().waitFor();
    const card=page.locator('.request-summary-card').filter({hasText:'Sample — New request'});await card.getByRole('button',{name:/^Continue workflow/}).click();
    // Estimate first: a new request opens the estimate; the calendar opens only after the work is agreed.
