@@ -12,7 +12,7 @@ test('new-year offer shows through Jan 31 Central time and removes itself after'
 });
 test('snow page invites seasonal sign-up and the partner page links to estimates',async()=>{
  const snow=await readFile('site/pages/snow-removal-dekalb-il.html','utf8');
- assert.match(snow,/Get on our winter list before the first storm/);
+ assert.match(snow,/Get on our winter list before the next storm/);
  const partner=new JSDOM(await readFile('site/pages/realtors-property-managers.html','utf8')).window.document;
  assert.ok(partner.querySelector('a[href="/pricing/"]'));assert.match(partner.body.textContent,/visit minimum/);
 });
