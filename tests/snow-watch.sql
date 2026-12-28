@@ -14,6 +14,8 @@ reset role;
 insert into public.approvals(organization_id,quote_id,version,actor_id,evidence,method) select q.organization_id,q.id,1,'00000000-0000-4000-8000-000000000001','Synthetic approval for snow watch test','recorded_by_staff' from public.quotes q join snow_est e on q.id=(e.r->>'quote')::uuid;
 update public.quotes q set status='accepted',revision=revision+1 from snow_est e where q.id=(e.r->>'quote')::uuid;
 insert into public.jobs(organization_id,quote_id,approved_version,customer_id) select q.organization_id,q.id,1,q.customer_id from public.quotes q join snow_est e on q.id=(e.r->>'quote')::uuid;
+-- Saved dates keep this fixture on call whatever day the suite runs.
+insert into private.snow_windows values('20000000-0000-4000-8000-000000000001',(select j.id from public.jobs j join public.quotes q on q.id=j.quote_id join snow_est e on e.k='snow' and q.id=(e.r->>'quote')::uuid),'2026-12-01','2100-01-01');
 set local role authenticated;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
 create temporary table snow_view as select public.snow_watch('20000000-0000-4000-8000-000000000001') v;
@@ -36,4 +38,30 @@ select public.mark_snow_notified('20000000-0000-4000-8000-000000000001','2026-12
 select pg_temp.assert_true(not (public.record_snow_forecast('20000000-0000-4000-8000-000000000001','{"days":[],"level":"likely","stormKey":"2026-12-03:likely","headline":"Snow"}')->>'notify')::boolean,'same storm emails once');
 select pg_temp.assert_true(not (public.record_snow_forecast('20000000-0000-4000-8000-000000000001','{"days":[],"level":"none","stormKey":null,"headline":"No snow"}')->>'notify')::boolean,'no snow, no email');
 reset role;
+-- A one-month client is on call only for that month, both days included.
+update private.snow_windows set starts_on='2027-01-01',ends_on='2027-01-31' where job_id=(select j.id from public.jobs j join public.quotes q on q.id=j.quote_id join snow_est e on e.k='snow' and q.id=(e.r->>'quote')::uuid);
+select pg_temp.assert_true((select coalesce(string_agg(x->>'name',','),'') from jsonb_array_elements(private.snow_on_call_between('20000000-0000-4000-8000-000000000001','2026-12-31','2026-12-31')) x)='','not on call the day before the start');
+select pg_temp.assert_true((select coalesce(string_agg(x->>'name',','),'') from jsonb_array_elements(private.snow_on_call_between('20000000-0000-4000-8000-000000000001','2027-01-01','2027-01-01')) x)='Snowy Neighbor','on call on the first day');
+select pg_temp.assert_true((select coalesce(string_agg(x->>'name',','),'') from jsonb_array_elements(private.snow_on_call_between('20000000-0000-4000-8000-000000000001','2027-01-31','2027-01-31')) x)='Snowy Neighbor','on call on the last day');
+select pg_temp.assert_true((select coalesce(string_agg(x->>'name',','),'') from jsonb_array_elements(private.snow_on_call_between('20000000-0000-4000-8000-000000000001','2027-02-01','2027-02-01')) x)='','off call the day after the end');
+-- The storm email goes by the days snow is due, not the day the forecast is read.
+set local role service_role;
+select set_config('request.jwt.claims','{"role":"service_role"}',true);
+select pg_temp.assert_true(jsonb_array_length(public.record_snow_forecast('20000000-0000-4000-8000-000000000001','{"days":[{"date":"2026-12-31","inches":0},{"date":"2027-01-01","inches":3}],"level":"likely","stormKey":"window-in","headline":"Snow"}')->'clients')=1,'snow due on the first day includes the client');
+select pg_temp.assert_true(not (public.record_snow_forecast('20000000-0000-4000-8000-000000000001','{"days":[{"date":"2027-01-31","inches":0},{"date":"2027-02-01","inches":3}],"level":"likely","stormKey":"window-out","headline":"Snow"}')->>'notify')::boolean,'snow due after the end sends no email');
+reset role;
+-- Without saved dates a job runs through April 30 of its season.
+delete from private.snow_windows;
+update public.jobs set created_at='2026-12-15T18:00:00Z' where id=(select j.id from public.jobs j join public.quotes q on q.id=j.quote_id join snow_est e on e.k='snow' and q.id=(e.r->>'quote')::uuid);
+select pg_temp.assert_true((select coalesce(string_agg(x->>'name',','),'') from jsonb_array_elements(private.snow_on_call_between('20000000-0000-4000-8000-000000000001','2027-04-30','2027-04-30')) x)='Snowy Neighbor','default season includes April 30');
+select pg_temp.assert_true((select coalesce(string_agg(x->>'name',','),'') from jsonb_array_elements(private.snow_on_call_between('20000000-0000-4000-8000-000000000001','2027-05-01','2027-05-01')) x)='','default season ends after April 30');
+-- Permanent delete works for a request with an estimate document, and refuses one with a cleared visit.
+insert into public.snow_visits(organization_id,job_id,cleared_on,created_by) values('20000000-0000-4000-8000-000000000001',(select j.id from public.jobs j join public.quotes q on q.id=j.quote_id join snow_est e on e.k='snow' and q.id=(e.r->>'quote')::uuid),'2027-01-05','00000000-0000-4000-8000-000000000001');
+set local role authenticated;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","session_id":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
+create temporary table snow_requests as select e.k,r.id,r.revision from snow_est e join public.quotes q on q.id=(e.r->>'quote')::uuid join public.service_requests r on r.id=q.request_id;
+do $$begin begin perform public.erase_service_request('20000000-0000-4000-8000-000000000001',(select id from snow_requests where k='snow'),(select revision from snow_requests where k='snow'),'erase-snow-visit-0001');raise exception 'TEST FAILED erased a cleared visit';exception when raise_exception then if sqlerrm<>'ERASE_HAS_BILLING' then raise;end if;end;end$$;
+select pg_temp.assert_true((public.erase_service_request('20000000-0000-4000-8000-000000000001',(select id from snow_requests where k='lawn'),(select revision from snow_requests where k='lawn'),'erase-estimate-0001')->>'erased')::boolean,'a request with an estimate document can be erased');
+reset role;
+select pg_temp.assert_true((select count(*)=1 from public.estimate_documents) and (select count(*)=1 from public.jobs) and not exists(select 1 from public.service_requests r join snow_requests s on s.id=r.id where s.k='lawn'),'only the erased request, its estimate and its job are gone');
 rollback;
