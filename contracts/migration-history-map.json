@@ -584,6 +584,16 @@
    "file": "20261210150000_request_owns_property.sql",
    "historyVersion": "20261210222451",
    "name": "request_owns_property"
+  },
+  {
+   "file": "20261228185556_erase_with_estimate_and_snow.sql",
+   "historyVersion": "20261228185556",
+   "name": "erase_with_estimate_and_snow"
+  },
+  {
+   "file": "20261228185901_snow_job_dates.sql",
+   "historyVersion": "20261228185901",
+   "name": "snow_job_dates"
   }
  ],
  "supabaseOnlyHistoricalMigrations": [
