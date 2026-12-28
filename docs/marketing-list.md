@@ -41,9 +41,9 @@ Edit `site/data/service-saturday.js` (works from the GitHub app):
 - **Off:** `open: false`, then commit. The page, home banner and footer link disappear, the page leaves Google's sitemap, and old links show a friendly "not running right now" page.
 - **On / next one:** set new dates, a new `campaign` name (for example `service-saturday-2027-03`), and `open: true`.
 - Entries close automatically at 11:59 PM Central on `entryDeadline`, even if you forget to switch it off. The home banner hides itself the next morning.
-- **Minimum entries:** `minimumEntries` (35 for January 2027). The drawing happens only once that many eligible entries are in; the Official Rules say so, and the CRM keeps **Draw winner** locked (the API also refuses) until the minimum is reached.
+- **Minimum entries:** `minimumEntries` (35 for March 2027). The drawing happens only once that many eligible entries are in; the Official Rules say so, and the CRM keeps **Draw winner** locked (the API also refuses) until the minimum is reached.
 - **If entries close short:** move `entryDeadline`, `drawingDate` and `serviceDate` forward two weeks (the service date must stay a Saturday) and commit; keep the same `campaign` so entries stay in. Do this until the minimum is reached or `finalEntryDate` (March 28, 2027) passes. After that, switch it off and email entrants that it ended without a drawing.
-- **Current event:** `service-saturday-2027-01`: entries close Sunday, January 17, drawing Tuesday, January 19, service Saturday, January 23, 2027.
+- **Current event:** `service-saturday-2027-03` (spring prep): entries close Sunday, March 14, drawing Tuesday, March 16, service Saturday, March 20, 2027. One two-week extension fits before the final entry date, March 28.
 
 ## Status and setup
 

@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs';
 import {serviceSaturday} from '../site/data/service-saturday.js';
 import {checkConfig} from '../lib/service-saturday.js';
 
-test('Service Saturday draws in January 2027 and needs 35 entries first', () => {
+test('Service Saturday draws in March 2027 and needs 35 entries first', () => {
   checkConfig(serviceSaturday);
   assert.equal(serviceSaturday.minimumEntries, 35);
-  assert.equal(serviceSaturday.drawingDate, '2027-01-19');
-  assert.equal(serviceSaturday.serviceDate, '2027-01-23');
-  assert.equal(serviceSaturday.campaign, 'service-saturday-2027-01', 'campaign named for the January 2027 drawing');
+  assert.equal(serviceSaturday.drawingDate, '2027-03-16');
+  assert.equal(serviceSaturday.serviceDate, '2027-03-20');
+  assert.equal(serviceSaturday.campaign, 'service-saturday-2027-03', 'campaign named for the March 2027 drawing');
   assert.throws(() => checkConfig({...serviceSaturday, minimumEntries: 0}));
   assert.throws(() => checkConfig({...serviceSaturday, finalEntryDate: '2026-12-01'}));
   const rules = readFileSync('site/pages/service-saturday-rules.html', 'utf8');

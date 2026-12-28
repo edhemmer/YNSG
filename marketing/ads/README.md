@@ -52,7 +52,7 @@ No pill badges, gradients, glow, drop shadows or big buttons. Every ad shows the
 **Landing page:** /snow-removal-dekalb-il
 
 ## 6. Service Saturday (`service-saturday/`) — run until entries close
-Post copy and Facebook giveaway rules are in `marketing/campaigns/service-saturday/facebook-post.md`. The images take their dates from `site/data/service-saturday.js` (entries close January 17, drawing January 19, work January 23, 2027).
+Post copy and Facebook giveaway rules are in `marketing/campaigns/service-saturday/facebook-post.md`. The images take their dates from `site/data/service-saturday.js` (entries close March 14, drawing March 16, work March 20, 2027).
 
 ---
 

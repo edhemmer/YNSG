@@ -9,8 +9,8 @@ a quick review by an Illinois attorney is a good idea.*
 **Your Neighborhood Service Guy LLC**
 298 Quinlan Ave, DeKalb, IL 60115 · 815-680-1775 · info@yourneighborhoodserviceguy.com
 
-**Promotion:** Service Saturday, December 2026
-**Prize:** One service visit of up to 4 hours of labor by one worker, on Saturday, December 12, 2026 (or another single date we both agree to if weather or safety requires). Approximate retail value: $280.
+**Promotion:** Service Saturday Spring Prep, March 2027
+**Prize:** One service visit of up to 4 hours of labor by one worker, on Saturday, March 20, 2027 (or another single date we both agree to if weather or safety requires). Approximate retail value: $280.
 
 **Winner name:** ______________________________________
 **Property owner (if different):** ______________________________________
@@ -52,13 +52,13 @@ a quick review by an Illinois attorney is a good idea.*
 ## Contacting the winner (script)
 
 **Phone:**
-> "Hi, this is Ed from Your Neighborhood Service Guy. Good news: [you were / your nomination for NAME was] drawn as our Service Saturday winner! That's up to 4 hours of home and yard help on Saturday, December 12. It's a service visit, not a cash prize. Do you have a minute to go over what you'd like done?"
+> "Hi, this is Ed from Your Neighborhood Service Guy. Good news: [you were / your nomination for NAME was] drawn as our Service Saturday winner! That's up to 4 hours of home and yard help on Saturday, March 20. It's a service visit, not a cash prize. Do you have a minute to go over what you'd like done?"
 
 **Email subject:** You won Service Saturday!
 
 > Hi [First name],
 >
-> Congratulations! [You were / Your nomination for NAME was] drawn as the winner of Service Saturday. The prize is one visit of up to 4 hours of home and yard help on Saturday, December 12. (It's a service visit only; it has no cash value.)
+> Congratulations! [You were / Your nomination for NAME was] drawn as the winner of Service Saturday. The prize is one visit of up to 4 hours of home and yard help on Saturday, March 20. (It's a service visit only; it has no cash value.)
 >
 > Please reply or call 815-680-1775 **within 3 days** so we can confirm the job list and the time. Before the visit, we'll go over a short acceptance form together.
 >
