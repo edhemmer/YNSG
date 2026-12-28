@@ -48,7 +48,7 @@ async function saturdayCopy() {
  const {serviceSaturday: c} = await import('file://' + path.join(here, '../../../site/data/service-saturday.js'));
  const d = (iso, o) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', {timeZone: 'UTC', ...o});
  const md = iso => d(iso, {month: 'long', day: 'numeric'}), short = iso => d(iso, {month: 'short', day: 'numeric', year: 'numeric'});
- return {h: `Win ${c.hours} free hours of help around the house or yard.`,
+ return {h: `Win ${c.hours} free hours of help<br>with your spring prep.`,
   sub: `Nominate a neighbor who could use a hand, or enter for your own home. It’s free. A $${c.approximateValue} value.`,
   list: null, note: `Enter by ${md(c.entryDeadline)} at ${WEB}`,
   fine: `No purchase necessary. No cash value. One visit, labor only; non-transferable. Illinois residents 18+ in our service area. Entries ${short(c.startDate)} – ${short(c.entryDeadline)}. Drawing on or about ${short(c.drawingDate)} once at least ${c.minimumEntries} eligible entries are in; see Official Rules at ${WEB}/service-saturday-rules. Not sponsored by Facebook, Instagram, Meta or Nextdoor.`};

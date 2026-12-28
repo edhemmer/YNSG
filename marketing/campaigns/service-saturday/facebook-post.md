@@ -8,13 +8,13 @@ Dates follow `site/data/service-saturday.js`. If the entry period is extended, u
 
 ## Main post (Facebook)
 
-**Win 4 free hours of help around the house or yard (a $280 value).**
+**Win 4 free hours of spring prep help for the house or yard (a $280 value).**
 
 Know a neighbor who could use a hand? Nominate them: a parent, a veteran down the street, a busy single parent. Or enter for your own home. It's free.
 
-- Up to 4 hours of help on Saturday, January 23
-- Yard cleanup, furniture assembly, shelves, a garage tidy-up and more
-- Enter by Sunday, January 17. We draw the winner on January 19.
+- Up to 4 hours of help on Saturday, March 20
+- Yard and garden-bed cleanup, a garage tidy-up, furniture assembly, shelves and more
+- Enter by Sunday, March 14. We draw the winner on March 16.
 
 Enter at **YourNeighborhoodServiceGuy.com/service-saturday**
 
@@ -22,15 +22,15 @@ Feel free to pass this along to someone who'd love the help.
 
 We're Here to Help.
 
-*No purchase necessary. Prize is one visit of up to 4 hours of labor. No cash value; non-transferable. Materials and disposal not included. Approximate value $280. Illinois residents 18+, in our DeKalb–St. Charles service area. Enter Nov 17, 2026–Jan 17, 2027; drawing on or about Jan 19, 2027 once at least 35 eligible entries are in. Official Rules at YourNeighborhoodServiceGuy.com/service-saturday-rules. This promotion is not sponsored, endorsed or administered by, or associated with, Facebook, Instagram or Meta.*
+*No purchase necessary. Prize is one visit of up to 4 hours of labor. No cash value; non-transferable. Materials and disposal not included. Approximate value $280. Illinois residents 18+, in our DeKalb–St. Charles service area. Enter Nov 17, 2026–Mar 14, 2027; drawing on or about Mar 16, 2027 once at least 35 eligible entries are in. Official Rules at YourNeighborhoodServiceGuy.com/service-saturday-rules. This promotion is not sponsored, endorsed or administered by, or associated with, Facebook, Instagram or Meta.*
 
 ---
 
 ## Short version (Instagram caption)
 
-Win 4 free hours of help around the house or yard, a $280 value.
+Win 4 free hours of spring prep help for the house or yard, a $280 value.
 
-Nominate a neighbor, or enter for yourself. Enter by January 17. The work happens Saturday, January 23.
+Nominate a neighbor, or enter for yourself. Enter by March 14. The work happens Saturday, March 20.
 
 Enter at the link in our bio: YourNeighborhoodServiceGuy.com/service-saturday
 
@@ -42,9 +42,9 @@ No purchase necessary. No cash value; non-transferable. IL residents 18+ in our 
 
 ---
 
-## Reminder post (around January 13)
+## Reminder post (around March 10)
 
-A few days left to enter **Service Saturday**. Nominate someone who could use 4 free hours of help around the house or yard. Entries close **Sunday, January 17**.
+A few days left to enter **Service Saturday**. Nominate someone who could use 4 free hours of help around the house or yard. Entries close **Sunday, March 14**.
 
 YourNeighborhoodServiceGuy.com/service-saturday
 
