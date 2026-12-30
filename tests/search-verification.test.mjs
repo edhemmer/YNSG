@@ -10,7 +10,7 @@ test('search verification tokens are optional, empty until the owner supplies th
 });
 test('owner-stated hours appear in search data and the footer',async()=>{
  assert.deepEqual(businessIdentity.hours.days,['Monday','Tuesday','Wednesday','Thursday','Friday']);
- assert.equal(businessIdentity.hours.opens,'08:00');assert.equal(businessIdentity.hours.closes,'15:00');
+ assert.equal(businessIdentity.hours.opens,'08:00');assert.equal(businessIdentity.hours.closes,'17:00');
  assert.match(await readFile('scripts/seo.mjs','utf8'),/openingHoursSpecification/);
  assert.match(await readFile('scripts/build.mjs','utf8'),/footer-hours/);
 });

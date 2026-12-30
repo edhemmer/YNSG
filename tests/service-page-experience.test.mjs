@@ -16,7 +16,7 @@ test('service-page picker prioritizes relevant choices and restores a mixed requ
 });
 test('every service page stands alone as a landing page with both calls to action, trust points and how it works',async()=>{
  const {landingPage}=await import('../scripts/service-experience.mjs');
- const contact={phoneDisplay:'815-680-1775',phoneE164:'+18156801775',hours:'Monday–Friday, jobs start 8 AM–3 PM'};
+ const contact={phoneDisplay:'815-680-1775',phoneE164:'+18156801775',hours:'Monday–Friday, 8 AM–5 PM, last job starts at 3 PM'};
  for(const slug of Object.keys(servicePages)){
   const html=landingPage(slug,readFileSync(new URL('../site/pages/'+slug+'.html',import.meta.url),'utf8'),contact);
   const doc=new JSDOM(html).window.document;
