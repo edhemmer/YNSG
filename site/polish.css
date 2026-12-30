@@ -351,3 +351,4 @@ body .home-owner img{float:left;width:64px;height:64px;margin:4px 14px 6px 0;bor
 /* Large text: let the bottom bar's labels wrap instead of clipping */
 .mobile-rail[data-sticky-cta] a{white-space:normal;text-align:center;line-height:1.15;padding:6px 10px;overflow-wrap:anywhere}
 .mobile-rail[data-sticky-cta] .rail-call{flex:0 0 auto;min-width:72px}
+.email-signup-inner{display:grid;gap:20px 48px;align-items:center}.email-signup-form{padding:18px;border:1px solid #c8d9c9;border-radius:10px;background:#f5f8f2}.email-signup-form .button{width:100%}.email-signup-form .button:disabled{opacity:.6;transform:none}.email-signup-status{margin:12px 0 0;font-weight:700;color:var(--navy)}.email-signup-status:empty{display:none}@media(min-width:760px){.email-signup-inner{grid-template-columns:1fr minmax(300px,420px)}}
